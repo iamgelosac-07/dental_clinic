@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $billId         = (int)($_POST['bill_id'] ?? 0);
         $amount         = (float)($_POST['amount'] ?? 0);
         $paymentMethod  = trim($_POST['payment_method'] ?? 'Cash');
-        $paymentRef     = trim($_POST['payment_reference'] ?? '');
+        $paymentRef     = mb_substr(trim($_POST['payment_reference'] ?? ''), 0, 25);
         $notes          = trim($_POST['notes'] ?? '');
 
         // Fetch Bill & Verify Balance
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $discountAmount  = (float)($_POST['discount_amount'] ?? 0);
         $initialPayment  = (float)($_POST['initial_payment'] ?? 0);
         $paymentMethod   = trim($_POST['payment_method'] ?? 'Cash');
-        $paymentRef      = trim($_POST['payment_reference'] ?? '');
+        $paymentRef      = mb_substr(trim($_POST['payment_reference'] ?? ''), 0, 25);
         $notes           = trim($_POST['notes'] ?? '');
 
         if (!$patientId || $totalAmount <= 0) {
@@ -499,7 +499,7 @@ require_once __DIR__ . '/../shared/header.php';
                 <!-- Electronic Reference Number -->
                 <div class="form-group" id="refFieldContainer" style="margin-bottom:14px;">
                     <label class="form-label" style="font-weight:700;">Reference / Trace Number</label>
-                    <input type="text" name="payment_reference" class="form-control" placeholder="e.g. GCash Ref #, Bank Trace #" style="font-size:13px;">
+                    <input type="text" name="payment_reference" class="form-control" maxlength="25" placeholder="e.g. GCash Ref #, Bank Trace # (Max 25 chars)" style="font-size:13px;">
                 </div>
 
                 <!-- Notes -->
@@ -612,7 +612,7 @@ require_once __DIR__ . '/../shared/header.php';
                 </div>
 
                 <div style="margin-top:8px;">
-                    <input type="text" name="payment_reference" class="form-control" placeholder="Electronic trace / Ref number if applicable" style="font-size:12px;">
+                    <input type="text" name="payment_reference" class="form-control" maxlength="25" placeholder="Electronic trace / Ref number if applicable (Max 25 chars)" style="font-size:12px;">
                 </div>
             </div>
 
