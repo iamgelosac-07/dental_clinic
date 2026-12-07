@@ -269,11 +269,11 @@ require_once __DIR__ . '/../shared/header.php';
                                 <td style="font-weight: 700; white-space: nowrap; font-size: 12px; color: var(--text-primary);">
                                     <?= htmlspecialchars($timeStr) ?>
                                 </td>
-                                <td>
-                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 13px;">
+                                <td style="min-width: 150px; white-space: nowrap;">
+                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 13px; white-space: nowrap;">
                                         <?= htmlspecialchars($apt['first_name'] . ' ' . $apt['last_name']) ?>
                                     </div>
-                                    <span style="font-size: 11px; font-family: monospace; color: var(--text-muted);">
+                                    <span style="font-size: 11px; font-family: monospace; color: var(--text-muted); white-space: nowrap;">
                                         <?= htmlspecialchars($apt['patient_code']) ?>
                                     </span>
                                 </td>

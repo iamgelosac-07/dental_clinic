@@ -30,18 +30,11 @@ $sql = "
            dr.follow_up_date,
            p.patient_code, p.first_name, p.last_name, p.contact_number,
            mh.allergies, mh.existing_conditions,
-           u.full_name AS dentist_name,
-           b.bill_number, b.status AS bill_status, b.balance_amount
+           u.full_name AS dentist_name
     FROM dental_records dr
     JOIN patients p ON dr.patient_id = p.id
     LEFT JOIN medical_histories mh ON mh.patient_id = p.id
     JOIN users u ON dr.dentist_id = u.id
-    LEFT JOIN bills b ON b.id = (
-        SELECT b2.id FROM bills b2
-        WHERE (dr.appointment_id IS NOT NULL AND b2.appointment_id = dr.appointment_id)
-           OR (b2.patient_id = dr.patient_id AND DATE(b2.created_at) = dr.examination_date)
-        ORDER BY b2.id DESC LIMIT 1
-    )
     WHERE 1=1
 ";
 $params = [];
@@ -72,6 +65,29 @@ $sql .= " ORDER BY dr.examination_date DESC, dr.id DESC";
 $stmt = $db->prepare($sql);
 $stmt->execute($params);
 $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Attach latest matching bill for each record without correlated subqueries (TiDB Cloud compatible)
+$billStmt = $db->prepare("
+    SELECT bill_number, status AS bill_status, balance_amount
+    FROM bills
+    WHERE (? IS NOT NULL AND appointment_id = ?)
+       OR (patient_id = ? AND DATE(created_at) = ?)
+    ORDER BY id DESC LIMIT 1
+");
+foreach ($records as &$rec) {
+    $rec['bill_number'] = null;
+    $rec['bill_status'] = null;
+    $rec['balance_amount'] = null;
+    $apptId = !empty($rec['appointment_id']) ? (int)$rec['appointment_id'] : null;
+    $billStmt->execute([$apptId, $apptId, (int)$rec['patient_id'], $rec['visit_date']]);
+    $billRow = $billStmt->fetch(PDO::FETCH_ASSOC);
+    if ($billRow) {
+        $rec['bill_number'] = $billRow['bill_number'];
+        $rec['bill_status'] = $billRow['bill_status'];
+        $rec['balance_amount'] = $billRow['balance_amount'];
+    }
+}
+unset($rec);
 
 // Fetch Active / Planned Treatment Plans from Dentist Portal for Follow-Up Scheduling
 $tpSql = "
