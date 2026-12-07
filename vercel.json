@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.3",
-      "includeFiles": "{index.php,backend/**,frontend/**}"
+    "api/*.php": {
+      "runtime": "vercel-php@0.9.0",
+      "includeFiles": "**"
     }
   },
   "headers": [
@@ -19,42 +19,14 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/frontend",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/frontend/",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/backend/(.*)",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/scratch/(.*)",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/(.*\\.sql)",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/(.*\\.md)",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/\\.env(.*)",
-      "destination": "/api/index.php"
-    },
-    {
-      "source": "/(.*\\.php)",
-      "destination": "/api/index.php"
-    }
+    { "source": "/", "destination": "/api/index.php" },
+    { "source": "/frontend", "destination": "/api/index.php" },
+    { "source": "/frontend/", "destination": "/api/index.php" },
+    { "source": "/backend/(.*)", "destination": "/api/index.php" },
+    { "source": "/scratch/(.*)", "destination": "/api/index.php" },
+    { "source": "/(.*\\.sql)", "destination": "/api/index.php" },
+    { "source": "/(.*\\.md)", "destination": "/api/index.php" },
+    { "source": "/\\.env(.*)", "destination": "/api/index.php" },
+    { "source": "/(.*\\.php)", "destination": "/api/index.php" }
   ]
 }
-

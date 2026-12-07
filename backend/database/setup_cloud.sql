@@ -22,72 +22,321 @@
 
 
 --
--- Table structure for table `appointment_history`
+-- Table structure for table `users`
 --
 
-DROP TABLE IF EXISTS `appointment_history`;
+DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `appointment_history` (
+CREATE TABLE `users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `appointment_id` int(11) NOT NULL,
-  `previous_status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `new_status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `changed_by` int(11) DEFAULT NULL,
-  `change_reason` text COLLATE utf8mb4_unicode_ci,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `fk_appthist_appt` (`appointment_id`),
-  CONSTRAINT `fk_appthist_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `appointment_history`
---
-
-LOCK TABLES `appointment_history` WRITE;
-/*!40000 ALTER TABLE `appointment_history` DISABLE KEYS */;
-INSERT INTO `appointment_history` VALUES (1,2,'Confirmed','Checked-in',4,'Patient checked in at front desk','2026-10-24 17:11:30'),(2,8,NULL,'Pending',6,'Appointment request submitted online by patient','2026-10-26 04:48:47');
-/*!40000 ALTER TABLE `appointment_history` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `appointment_reminders`
---
-
-DROP TABLE IF EXISTS `appointment_reminders`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `appointment_reminders` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `appointment_id` int(11) NOT NULL,
-  `patient_id` int(11) NOT NULL,
-  `reminder_type` enum('24_hours','2_hours','custom') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `reminder_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `scheduled_at` datetime NOT NULL,
-  `sent_at` datetime DEFAULT NULL,
-  `status` enum('scheduled','sent','cancelled','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'scheduled',
-  `channel` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'in_app',
+  `full_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `contact_number` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `google_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `auth_provider` enum('local','google') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'local',
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `role` enum('Admin','Dentist','Receptionist','Cashier','Patient') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Patient',
+  `status` enum('Active','Inactive') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `reminder_key` (`reminder_key`),
-  KEY `fk_remind_patient` (`patient_id`),
-  KEY `idx_remind_status_sched` (`status`,`scheduled_at`),
-  KEY `idx_remind_appt` (`appointment_id`),
-  CONSTRAINT `fk_remind_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_remind_patient` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`id`) ON DELETE CASCADE
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `google_id` (`google_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'Dra. Julie B. Surara','admin','admin@brightsmileclinic.com','+63 917 111 2233','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Admin','Active','2026-10-24 08:38:44','2026-10-24 09:57:14'),(2,'Dra. Julie B. Surara (Orthodontist)','dr.smith','sarah.smith@brightsmileclinic.com','+63 918 222 3344','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Dentist','Active','2026-10-24 08:38:44','2026-10-24 10:59:43'),(3,'Dra. Jhela Elorde (Endodontist)','dr.reyes','miguel.reyes@brightsmileclinic.com','+63 919 333 4455','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Dentist','Active','2026-10-24 08:38:44','2026-10-24 08:53:29'),(4,'Maria Clara Santos (Front Desk)','receptionist','reception@brightsmileclinic.com','+63 920 444 5566','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Receptionist','Active','2026-10-24 08:38:44','2026-10-24 08:53:29'),(5,'Elena Ramos (Cashier)','cashier','cashier@brightsmile.com','09175558899','$2y$10$G3wt6JGSm5jIqq3unx.0l.xXYfvzntgOmyhHTon9xb7oPBnIJqDHO',NULL,'local',NULL,'Cashier','Active','2026-10-24 12:33:28','2026-10-24 12:33:28'),(6,'Juan Dela Cruz','patient.demo','patient@example.com','09171234567','$2y$10$IL3dNi7dkYxUfr3SYIdLwOgJFDt5RV60UojjtzKNUcarGas55Z5lK',NULL,'local','2026-10-24 13:23:27','Patient','Active','2026-10-24 13:23:27','2026-10-24 13:23:27');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Current Database: `dental_clinic_db`
+--
+
+
+--
+-- Table structure for table `patients`
+--
+
+DROP TABLE IF EXISTS `patients`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `patients` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `patient_code` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `first_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `middle_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `last_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `date_of_birth` date NOT NULL,
+  `gender` enum('Male','Female','Other') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `contact_number` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` text COLLATE utf8mb4_unicode_ci,
+  `emergency_contact_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `emergency_contact_number` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_archived` tinyint(1) DEFAULT '0',
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `patient_code` (`patient_code`),
+  KEY `idx_patients_user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `patients`
+--
+
+LOCK TABLES `patients` WRITE;
+/*!40000 ALTER TABLE `patients` DISABLE KEYS */;
+INSERT INTO `patients` VALUES (1,'PT-2026-001',NULL,'Juan',NULL,'Dela Cruz','1992-05-14','Male','+63 912 345 6789','juan.delacruz@example.com','123 Rizal Ave, Sampaloc, Manila','Maria Dela Cruz','+63 912 345 6788',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(2,'PT-2026-002',NULL,'Angela',NULL,'Rosario','1998-11-20','Female','+63 922 456 7890','angela.rosario@example.com','45 Quezon Blvd, Quezon City','Roberto Rosario','+63 922 456 7891',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(3,'PT-2026-003',NULL,'Carlos',NULL,'Mendoza','1985-03-08','Male','+63 933 567 8901','carlos.mendoza@example.com','78 Makati Ave, Makati City','Elena Mendoza','+63 933 567 8902',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(4,'PT-2026-004',NULL,'Mark Laren',NULL,'Pass','2001-08-30','Male','+63 945 678 9012','beatrice.tan@example.com','12 Ortigas Center, Pasig City','David Tan','+63 945 678 9013',0,NULL,'2026-10-24 08:38:44','2026-10-24 10:34:00'),(5,'PT-2026-005',NULL,'Archived',NULL,'Sample Patient','1980-01-01','Other','+63 955 000 1111','archived@example.com','Old Address, Manila','Contact Person','+63 955 000 1112',1,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(7,'PT-2026-0099',6,'Juan',NULL,'Dela Cruz','1995-06-15','Male','09171234567','patient@example.com','Block 1 Lot 10, Sampaguita St. Maligaya Park, Quezon City',NULL,NULL,0,NULL,'2026-10-24 13:23:27','2026-10-24 13:23:27');
+/*!40000 ALTER TABLE `patients` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `clinic_settings`
+--
+
+DROP TABLE IF EXISTS `clinic_settings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `clinic_settings` (
+  `setting_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `setting_value` text COLLATE utf8mb4_unicode_ci,
+  PRIMARY KEY (`setting_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `appointment_reminders`
+-- Dumping data for table `clinic_settings`
 --
 
-LOCK TABLES `appointment_reminders` WRITE;
-/*!40000 ALTER TABLE `appointment_reminders` DISABLE KEYS */;
-/*!40000 ALTER TABLE `appointment_reminders` ENABLE KEYS */;
+LOCK TABLES `clinic_settings` WRITE;
+/*!40000 ALTER TABLE `clinic_settings` DISABLE KEYS */;
+INSERT INTO `clinic_settings` VALUES ('clinic_address','Suite 402, Medical Plaza, Metro Manila, Philippines'),('clinic_email','Doc.Clinic@gmail.com'),('clinic_hours','Monday - Saturday: 8:00 AM - 5:00 PM'),('clinic_name','D.O.C Clinic'),('clinic_phone','09177409909'),('currency_symbol','PHP ');
+/*!40000 ALTER TABLE `clinic_settings` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `services`
+--
+
+DROP TABLE IF EXISTS `services`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `services` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `service_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'General Dentistry',
+  `standard_fee` decimal(10,2) DEFAULT '0.00',
+  `duration_minutes` int(11) NOT NULL DEFAULT '30',
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `service_name` (`service_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `services`
+--
+
+LOCK TABLES `services` WRITE;
+/*!40000 ALTER TABLE `services` DISABLE KEYS */;
+INSERT INTO `services` VALUES (1,'Routine Dental Cleaning & Scaling','Preventive',1500.00,30,1,'2026-10-24 11:56:27'),(2,'Composite Tooth Filling (Light-Cured)','Restorative',1800.00,45,1,'2026-10-24 11:56:27'),(3,'Orthodontic Consultation & Evaluation','Orthodontics',1000.00,30,1,'2026-10-24 11:56:27'),(4,'Orthodontic Bracket Adjustment','Orthodontics',1200.00,30,1,'2026-10-24 11:56:27'),(5,'Simple Tooth Extraction','Oral Surgery',2000.00,45,1,'2026-10-24 11:56:27'),(6,'Surgical Wisdom Tooth Removal','Oral Surgery',7500.00,60,1,'2026-10-24 11:56:27'),(7,'Root Canal Therapy Evaluation','Endodontics',1500.00,45,1,'2026-10-24 11:56:27'),(8,'Complete Root Canal Therapy (Molar)','Endodontics',8500.00,60,1,'2026-10-24 11:56:27'),(9,'In-Clinic Laser Teeth Whitening','Cosmetic',9500.00,60,1,'2026-10-24 11:56:27'),(10,'Porcelain Dental Crown & Bridge Prep','Prosthodontics',12000.00,60,1,'2026-10-24 11:56:27'),(11,'Comprehensive Oral Examination & X-Ray','Diagnostic',800.00,30,1,'2026-10-24 11:56:27');
+/*!40000 ALTER TABLE `services` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `audit_logs`
+--
+
+DROP TABLE IF EXISTS `audit_logs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `audit_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL,
+  `user_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `action` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_id` int(11) DEFAULT NULL,
+  `details` text COLLATE utf8mb4_unicode_ci,
+  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=118 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `audit_logs`
+--
+
+LOCK TABLES `audit_logs` WRITE;
+/*!40000 ALTER TABLE `audit_logs` DISABLE KEYS */;
+INSERT INTO `audit_logs` VALUES (1,1,'Dr. Alexander Vance','USER_LOGIN','users',1,'Admin user logged in to the management system.','127.0.0.1','2026-10-24 08:38:44'),(2,1,'Dr. Alexander Vance','PATIENT_REGISTER','patients',1,'Registered new patient Juan Dela Cruz (PT-2026-001).','127.0.0.1','2026-10-24 08:38:44'),(3,1,'Dr. Alexander Vance','APPOINTMENT_CREATE','appointments',1,'Scheduled appointment APT-2026-001 for Juan Dela Cruz.','127.0.0.1','2026-10-24 08:38:44'),(4,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:40:00'),(5,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:51:38'),(6,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:51:57'),(7,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:52:26'),(8,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 08:53:37'),(9,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:00:53'),(10,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:02:11'),(11,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:03:35'),(12,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:03:56'),(13,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:28:05'),(14,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:29:58'),(15,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:48:53'),(16,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:50:50'),(17,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:50:53'),(18,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:52:30'),(19,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:52:33'),(20,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:52:40'),(21,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:52:51'),(22,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:53:26'),(23,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:58:00'),(24,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:58:01'),(25,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice ddd','127.0.0.1','2026-10-24 10:31:46'),(26,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice sdsd','127.0.0.1','2026-10-24 10:31:56'),(27,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice sdsd','127.0.0.1','2026-10-24 10:32:09'),(28,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Mark Laren Pass','127.0.0.1','2026-10-24 10:34:00'),(29,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Mark Laren Pass','127.0.0.1','2026-10-24 10:34:07'),(30,1,'Dr.Angelo Saclote','USER_UPDATE','users',2,'Updated profile for dr.smith (Role: Dentist, Status: Inactive)','127.0.0.1','2026-10-24 10:59:38'),(31,1,'Dr.Angelo Saclote','USER_UPDATE','users',2,'Updated profile for dr.smith (Role: Dentist, Status: Active)','127.0.0.1','2026-10-24 10:59:43'),(32,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 11:35:21'),(33,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 11:35:35'),(34,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 11:38:00'),(35,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 12:19:49'),(36,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 12:53:39'),(37,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: cashier','127.0.0.1','2026-10-24 12:53:59'),(38,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: cashier','127.0.0.1','2026-10-24 12:54:08'),(39,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 12:54:42'),(40,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 13:39:42'),(41,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 14:11:19'),(42,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 14:45:59'),(43,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 14:46:16'),(44,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 15:38:05'),(45,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 15:38:17'),(46,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 15:38:37'),(47,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 15:38:45'),(48,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 15:39:01'),(49,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 15:39:06'),(50,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 15:39:12'),(51,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 15:39:19'),(52,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 15:39:27'),(53,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 16:58:09'),(54,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 16:58:12'),(55,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 16:59:18'),(56,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 16:59:28'),(57,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:00:22'),(58,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:00:35'),(59,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:01:49'),(60,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:01:57'),(61,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:02:29'),(62,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:03:08'),(63,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:03:29'),(64,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:03:33'),(65,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:08:16'),(66,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:09:21'),(67,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:09:32'),(68,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:10:47'),(69,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 17:10:56'),(70,4,'Maria Clara Santos (Front Desk)','PATIENT_CHECKIN','appointments',2,'Patient checked in for appointment APT-2026-002','127.0.0.1','2026-10-24 17:11:30'),(71,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:13:50'),(72,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:13:57'),(73,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:15:53'),(74,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:16:06'),(75,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:17:24'),(76,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:17:36'),(77,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:19:23'),(78,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:19:33'),(79,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:20:03'),(80,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:20:04'),(81,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:20:26'),(82,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:20:32'),(83,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:21:44'),(84,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 17:22:01'),(85,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:23:03'),(86,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:23:18'),(87,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:24:16'),(88,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:24:32'),(89,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:24:45'),(90,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-25 04:32:19'),(91,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-25 04:40:33'),(92,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 02:19:40'),(93,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 02:21:58'),(94,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:10:40'),(95,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:15:54'),(96,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-26 04:16:00'),(97,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-26 04:17:09'),(98,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-26 04:17:14'),(99,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-26 04:17:57'),(100,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:17:58'),(101,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:18:06'),(102,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-26 04:18:09'),(103,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-26 04:18:57'),(104,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-26 04:19:05'),(105,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-26 04:44:54'),(106,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:44:56'),(107,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:45:10'),(108,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-26 04:45:14'),(109,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-26 04:45:26'),(110,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:45:46'),(111,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:47:10'),(112,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-26 04:47:15'),(113,6,'Juan Dela Cruz','APPOINTMENT_REQUEST','appointments',8,'Patient requested appointment APT-2026-0008 for 2026-10-27','127.0.0.1','2026-10-26 04:48:47'),(114,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-26 14:14:36'),(115,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 14:14:38'),(116,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 14:25:26'),(117,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 14:25:27');
+/*!40000 ALTER TABLE `audit_logs` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `bills`
+--
+
+DROP TABLE IF EXISTS `bills`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `bills` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `bill_number` varchar(30) NOT NULL,
+  `patient_id` int(11) NOT NULL,
+  `appointment_id` int(11) DEFAULT NULL,
+  `dentist_id` int(11) DEFAULT NULL,
+  `total_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `paid_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `balance_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `status` enum('Unpaid','Partially Paid','Paid') NOT NULL DEFAULT 'Unpaid',
+  `notes` text,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `bill_number` (`bill_number`),
+  KEY `idx_patient` (`patient_id`),
+  KEY `idx_appointment` (`appointment_id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `bills`
+--
+
+LOCK TABLES `bills` WRITE;
+/*!40000 ALTER TABLE `bills` DISABLE KEYS */;
+INSERT INTO `bills` VALUES (1,'BILL-2026-0001',1,1,2,1200.00,200.00,1000.00,0.00,'Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(2,'BILL-2026-0002',2,2,2,1800.00,0.00,1000.00,800.00,'Partially Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(3,'BILL-2026-0003',3,3,3,1500.00,0.00,0.00,1500.00,'Unpaid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(4,'BILL-2026-0004',4,4,2,6000.00,0.00,6000.00,0.00,'Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(5,'TEST-BILL-1792846214',1,NULL,NULL,1500.00,0.00,0.00,1500.00,'Unpaid',NULL,5,'2026-10-24 12:50:14','2026-10-24 12:50:14');
+/*!40000 ALTER TABLE `bills` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `payments`
+--
+
+DROP TABLE IF EXISTS `payments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `transaction_number` varchar(30) NOT NULL,
+  `bill_id` int(11) NOT NULL,
+  `patient_id` int(11) NOT NULL,
+  `cashier_id` int(11) NOT NULL,
+  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `payment_method` enum('Cash','GCash','Bank Transfer','Credit Card','Debit Card') NOT NULL DEFAULT 'Cash',
+  `payment_reference` varchar(100) DEFAULT NULL,
+  `payment_date` datetime NOT NULL,
+  `status` enum('Valid','Voided') NOT NULL DEFAULT 'Valid',
+  `notes` text,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `transaction_number` (`transaction_number`),
+  KEY `idx_bill` (`bill_id`),
+  KEY `idx_patient` (`patient_id`),
+  KEY `idx_cashier` (`cashier_id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_date` (`payment_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `payments`
+--
+
+LOCK TABLES `payments` WRITE;
+/*!40000 ALTER TABLE `payments` DISABLE KEYS */;
+INSERT INTO `payments` VALUES (1,'PAY-2026-0001',1,1,5,1000.00,'Cash',NULL,'2026-10-24 10:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28'),(2,'PAY-2026-0002',2,2,5,1000.00,'GCash','GC-952761437','2026-10-24 09:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28'),(3,'PAY-2026-0003',4,4,5,6000.00,'GCash','GC-673447093','2026-10-24 07:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28');
+/*!40000 ALTER TABLE `payments` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `payment_adjustments`
+--
+
+DROP TABLE IF EXISTS `payment_adjustments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `payment_adjustments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `payment_id` int(11) DEFAULT NULL,
+  `bill_id` int(11) NOT NULL,
+  `adjustment_type` enum('Void','Discount','Correction') NOT NULL,
+  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `reason` text NOT NULL,
+  `approved_by` int(11) DEFAULT NULL,
+  `created_by` int(11) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_bill` (`bill_id`),
+  KEY `idx_payment` (`payment_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `payment_adjustments`
+--
+
+LOCK TABLES `payment_adjustments` WRITE;
+/*!40000 ALTER TABLE `payment_adjustments` DISABLE KEYS */;
+/*!40000 ALTER TABLE `payment_adjustments` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `receipts`
+--
+
+DROP TABLE IF EXISTS `receipts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `receipts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `receipt_number` varchar(30) NOT NULL,
+  `payment_id` int(11) NOT NULL,
+  `bill_id` int(11) NOT NULL,
+  `patient_id` int(11) NOT NULL,
+  `issued_by` int(11) NOT NULL,
+  `issued_at` datetime NOT NULL,
+  `reprint_count` int(11) NOT NULL DEFAULT '0',
+  `last_reprinted_at` datetime DEFAULT NULL,
+  `notes` text,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `receipt_number` (`receipt_number`),
+  KEY `idx_payment` (`payment_id`),
+  KEY `idx_bill` (`bill_id`),
+  KEY `idx_patient` (`patient_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `receipts`
+--
+
+LOCK TABLES `receipts` WRITE;
+/*!40000 ALTER TABLE `receipts` DISABLE KEYS */;
+INSERT INTO `receipts` VALUES (1,'OR-2026-0001',1,1,1,5,'2026-10-24 10:33:28',0,NULL,NULL,'2026-10-24 12:33:28'),(2,'OR-2026-0002',2,2,2,5,'2026-10-24 09:33:28',0,NULL,NULL,'2026-10-24 12:33:28'),(3,'OR-2026-0003',3,4,4,5,'2026-10-24 07:33:28',0,NULL,NULL,'2026-10-24 12:33:28');
+/*!40000 ALTER TABLE `receipts` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -138,37 +387,6 @@ INSERT INTO `appointments` VALUES (1,'APT-2026-001',1,2,'2026-10-24','09:30:00',
 UNLOCK TABLES;
 
 --
--- Table structure for table `audit_logs`
---
-
-DROP TABLE IF EXISTS `audit_logs`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `audit_logs` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) DEFAULT NULL,
-  `user_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `action` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `record_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `record_id` int(11) DEFAULT NULL,
-  `details` text COLLATE utf8mb4_unicode_ci,
-  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=118 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `audit_logs`
---
-
-LOCK TABLES `audit_logs` WRITE;
-/*!40000 ALTER TABLE `audit_logs` DISABLE KEYS */;
-INSERT INTO `audit_logs` VALUES (1,1,'Dr. Alexander Vance','USER_LOGIN','users',1,'Admin user logged in to the management system.','127.0.0.1','2026-10-24 08:38:44'),(2,1,'Dr. Alexander Vance','PATIENT_REGISTER','patients',1,'Registered new patient Juan Dela Cruz (PT-2026-001).','127.0.0.1','2026-10-24 08:38:44'),(3,1,'Dr. Alexander Vance','APPOINTMENT_CREATE','appointments',1,'Scheduled appointment APT-2026-001 for Juan Dela Cruz.','127.0.0.1','2026-10-24 08:38:44'),(4,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:40:00'),(5,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:51:38'),(6,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:51:57'),(7,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: admin','127.0.0.1','2026-10-24 08:52:26'),(8,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 08:53:37'),(9,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:00:53'),(10,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:02:11'),(11,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:03:35'),(12,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:03:56'),(13,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:28:05'),(14,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:29:58'),(15,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:48:53'),(16,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:50:50'),(17,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:50:53'),(18,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:52:30'),(19,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:52:33'),(20,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:52:40'),(21,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:52:51'),(22,1,'Dr. Alexander Vance (Administrator)','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:53:26'),(23,1,'Dr. Alexander Vance (Administrator)','USER_LOGOUT','users',1,'Administrator logged out securely.','127.0.0.1','2026-10-24 09:58:00'),(24,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Administrator logged in successfully.','127.0.0.1','2026-10-24 09:58:01'),(25,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice ddd','127.0.0.1','2026-10-24 10:31:46'),(26,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice sdsd','127.0.0.1','2026-10-24 10:31:56'),(27,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Beatrice sdsd','127.0.0.1','2026-10-24 10:32:09'),(28,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Mark Laren Pass','127.0.0.1','2026-10-24 10:34:00'),(29,1,'Dr.Angelo Saclote','PATIENT_UPDATE','patients',4,'Updated patient record for Mark Laren Pass','127.0.0.1','2026-10-24 10:34:07'),(30,1,'Dr.Angelo Saclote','USER_UPDATE','users',2,'Updated profile for dr.smith (Role: Dentist, Status: Inactive)','127.0.0.1','2026-10-24 10:59:38'),(31,1,'Dr.Angelo Saclote','USER_UPDATE','users',2,'Updated profile for dr.smith (Role: Dentist, Status: Active)','127.0.0.1','2026-10-24 10:59:43'),(32,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 11:35:21'),(33,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 11:35:35'),(34,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 11:38:00'),(35,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 12:19:49'),(36,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 12:53:39'),(37,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: cashier','127.0.0.1','2026-10-24 12:53:59'),(38,NULL,'System','LOGIN_FAILED','users',NULL,'Failed login attempt for identifier: cashier','127.0.0.1','2026-10-24 12:54:08'),(39,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 12:54:42'),(40,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 13:39:42'),(41,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 14:11:19'),(42,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 14:45:59'),(43,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 14:46:16'),(44,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 15:38:05'),(45,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 15:38:17'),(46,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 15:38:37'),(47,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 15:38:45'),(48,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 15:39:01'),(49,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 15:39:06'),(50,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 15:39:12'),(51,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 15:39:19'),(52,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 15:39:27'),(53,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 16:58:09'),(54,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 16:58:12'),(55,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 16:59:18'),(56,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 16:59:28'),(57,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:00:22'),(58,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:00:35'),(59,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:01:49'),(60,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:01:57'),(61,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:02:29'),(62,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:03:08'),(63,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:03:29'),(64,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:03:33'),(65,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:08:16'),(66,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:09:21'),(67,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:09:32'),(68,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:10:47'),(69,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 17:10:56'),(70,4,'Maria Clara Santos (Front Desk)','PATIENT_CHECKIN','appointments',2,'Patient checked in for appointment APT-2026-002','127.0.0.1','2026-10-24 17:11:30'),(71,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:13:50'),(72,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:13:57'),(73,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:15:53'),(74,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:16:06'),(75,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:17:24'),(76,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:17:36'),(77,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:19:23'),(78,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:19:33'),(79,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:20:03'),(80,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-24 17:20:04'),(81,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-24 17:20:26'),(82,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-24 17:20:32'),(83,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-24 17:21:44'),(84,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-24 17:22:01'),(85,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-24 17:23:03'),(86,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-24 17:23:18'),(87,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-24 17:24:16'),(88,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-24 17:24:32'),(89,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-24 17:24:45'),(90,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-25 04:32:19'),(91,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-25 04:40:33'),(92,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 02:19:40'),(93,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 02:21:58'),(94,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:10:40'),(95,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:15:54'),(96,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGIN','users',3,'Dentist user \'dr.reyes\' logged in successfully.','127.0.0.1','2026-10-26 04:16:00'),(97,3,'Dr. Miguel Reyes, DMD (Endodontist)','USER_LOGOUT','users',3,'Dentist logged out securely.','127.0.0.1','2026-10-26 04:17:09'),(98,4,'Maria Clara Santos (Front Desk)','USER_LOGIN','users',4,'Receptionist user \'receptionist\' logged in successfully.','127.0.0.1','2026-10-26 04:17:14'),(99,4,'Maria Clara Santos (Front Desk)','USER_LOGOUT','users',4,'Receptionist logged out securely.','127.0.0.1','2026-10-26 04:17:57'),(100,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:17:58'),(101,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:18:06'),(102,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-26 04:18:09'),(103,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-26 04:18:57'),(104,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-26 04:19:05'),(105,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-26 04:44:54'),(106,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:44:56'),(107,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:45:10'),(108,5,'Elena Ramos (Cashier)','USER_LOGIN','users',5,'Cashier user \'cashier\' logged in successfully.','127.0.0.1','2026-10-26 04:45:14'),(109,5,'Elena Ramos (Cashier)','USER_LOGOUT','users',5,'Cashier logged out securely.','127.0.0.1','2026-10-26 04:45:26'),(110,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 04:45:46'),(111,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 04:47:10'),(112,6,'Juan Dela Cruz','USER_LOGIN','users',6,'Patient user \'patient.demo\' logged in successfully.','127.0.0.1','2026-10-26 04:47:15'),(113,6,'Juan Dela Cruz','APPOINTMENT_REQUEST','appointments',8,'Patient requested appointment APT-2026-0008 for 2026-10-27','127.0.0.1','2026-10-26 04:48:47'),(114,6,'Juan Dela Cruz','USER_LOGOUT','users',6,'Patient logged out securely.','127.0.0.1','2026-10-26 14:14:36'),(115,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 14:14:38'),(116,1,'Dr.Angelo Saclote','USER_LOGOUT','users',1,'Admin logged out securely.','127.0.0.1','2026-10-26 14:25:26'),(117,1,'Dr.Angelo Saclote','USER_LOGIN','users',1,'Admin user \'admin\' logged in successfully.','127.0.0.1','2026-10-26 14:25:27');
-/*!40000 ALTER TABLE `audit_logs` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `bill_items`
 --
 
@@ -199,70 +417,6 @@ LOCK TABLES `bill_items` WRITE;
 /*!40000 ALTER TABLE `bill_items` DISABLE KEYS */;
 INSERT INTO `bill_items` VALUES (1,1,NULL,NULL,'Dental Cleaning (Oral Prophylaxis)',1,1200.00,1200.00,'2026-10-24 12:33:28'),(2,2,NULL,NULL,'Composite Tooth Filling',1,1800.00,1800.00,'2026-10-24 12:33:28'),(3,3,NULL,NULL,'Tooth Extraction (Simple)',1,1500.00,1500.00,'2026-10-24 12:33:28'),(4,4,NULL,NULL,'Root Canal Therapy',1,6000.00,6000.00,'2026-10-24 12:33:28'),(5,5,NULL,NULL,'Comprehensive Oral Examination & Cleaning',1,1500.00,1500.00,'2026-10-24 12:50:14');
 /*!40000 ALTER TABLE `bill_items` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `bills`
---
-
-DROP TABLE IF EXISTS `bills`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `bills` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `bill_number` varchar(30) NOT NULL,
-  `patient_id` int(11) NOT NULL,
-  `appointment_id` int(11) DEFAULT NULL,
-  `dentist_id` int(11) DEFAULT NULL,
-  `total_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `paid_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `balance_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `status` enum('Unpaid','Partially Paid','Paid') NOT NULL DEFAULT 'Unpaid',
-  `notes` text,
-  `created_by` int(11) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `bill_number` (`bill_number`),
-  KEY `idx_patient` (`patient_id`),
-  KEY `idx_appointment` (`appointment_id`),
-  KEY `idx_status` (`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `bills`
---
-
-LOCK TABLES `bills` WRITE;
-/*!40000 ALTER TABLE `bills` DISABLE KEYS */;
-INSERT INTO `bills` VALUES (1,'BILL-2026-0001',1,1,2,1200.00,200.00,1000.00,0.00,'Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(2,'BILL-2026-0002',2,2,2,1800.00,0.00,1000.00,800.00,'Partially Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(3,'BILL-2026-0003',3,3,3,1500.00,0.00,0.00,1500.00,'Unpaid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(4,'BILL-2026-0004',4,4,2,6000.00,0.00,6000.00,0.00,'Paid','Standard clinical charge',1,'2026-10-24 12:33:28','2026-10-24 12:33:28'),(5,'TEST-BILL-1792846214',1,NULL,NULL,1500.00,0.00,0.00,1500.00,'Unpaid',NULL,5,'2026-10-24 12:50:14','2026-10-24 12:50:14');
-/*!40000 ALTER TABLE `bills` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `clinic_settings`
---
-
-DROP TABLE IF EXISTS `clinic_settings`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `clinic_settings` (
-  `setting_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `setting_value` text COLLATE utf8mb4_unicode_ci,
-  PRIMARY KEY (`setting_key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `clinic_settings`
---
-
-LOCK TABLES `clinic_settings` WRITE;
-/*!40000 ALTER TABLE `clinic_settings` DISABLE KEYS */;
-INSERT INTO `clinic_settings` VALUES ('clinic_address','Suite 402, Medical Plaza, Metro Manila, Philippines'),('clinic_email','Doc.Clinic@gmail.com'),('clinic_hours','Monday - Saturday: 8:00 AM - 5:00 PM'),('clinic_name','D.O.C Clinic'),('clinic_phone','09177409909'),('currency_symbol','PHP ');
-/*!40000 ALTER TABLE `clinic_settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -438,46 +592,6 @@ INSERT INTO `medical_histories` VALUES (1,1,'O+','Penicillin','Mild Hypertension
 UNLOCK TABLES;
 
 --
--- Table structure for table `notifications`
---
-
-DROP TABLE IF EXISTS `notifications`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `notifications` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_id` int(11) DEFAULT NULL,
-  `patient_id` int(11) NOT NULL,
-  `appointment_id` int(11) DEFAULT NULL,
-  `notification_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `channel` enum('in_app','email','sms') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'in_app',
-  `delivery_status` enum('pending','sent','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sent',
-  `read_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `fk_notif_appt` (`appointment_id`),
-  KEY `idx_notif_patient` (`patient_id`),
-  KEY `idx_notif_user` (`user_id`),
-  KEY `idx_notif_read` (`read_at`),
-  KEY `idx_notif_type` (`notification_type`),
-  CONSTRAINT `fk_notif_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_notif_patient` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `notifications`
---
-
-LOCK TABLES `notifications` WRITE;
-/*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
-INSERT INTO `notifications` VALUES (1,6,7,8,'REQUEST_SUBMITTED','Appointment Request Submitted','Your dental appointment request for \'In-Clinic Laser Teeth Whitening\' with Dra. Jhela Elorde (Endodontist) on Oct 27, 2026 at 09:00 AM has been submitted and is awaiting approval by our reception team. Reference: APT-2026-0008.','in_app','sent',NULL,'2026-10-26 04:48:47');
-/*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `odontogram_entries`
 --
 
@@ -550,186 +664,6 @@ LOCK TABLES `patient_assignments` WRITE;
 /*!40000 ALTER TABLE `patient_assignments` DISABLE KEYS */;
 INSERT INTO `patient_assignments` VALUES (1,1,2,1,'2026-10-24','Assigned for primary orthodontic monitoring and cleaning.','Active','2026-10-24 11:11:57','2026-10-24 11:11:57'),(2,2,2,1,'2026-10-24','Assigned for full fixed orthodontic appliance therapy.','Active','2026-10-24 11:11:57','2026-10-24 11:11:57'),(3,3,3,1,'2026-10-24','Referred for endodontic evaluation on lower right quadrant.','Active','2026-10-24 11:11:57','2026-10-24 11:11:57'),(4,4,2,1,'2026-10-24','Restorative filling and routine recall.','Active','2026-10-24 11:11:57','2026-10-24 11:11:57');
 /*!40000 ALTER TABLE `patient_assignments` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `patients`
---
-
-DROP TABLE IF EXISTS `patients`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `patients` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `patient_code` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `user_id` int(11) DEFAULT NULL,
-  `first_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `middle_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `last_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `date_of_birth` date NOT NULL,
-  `gender` enum('Male','Female','Other') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `contact_number` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `address` text COLLATE utf8mb4_unicode_ci,
-  `emergency_contact_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `emergency_contact_number` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_archived` tinyint(1) DEFAULT '0',
-  `created_by` int(11) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `patient_code` (`patient_code`),
-  KEY `idx_patients_user_id` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `patients`
---
-
-LOCK TABLES `patients` WRITE;
-/*!40000 ALTER TABLE `patients` DISABLE KEYS */;
-INSERT INTO `patients` VALUES (1,'PT-2026-001',NULL,'Juan',NULL,'Dela Cruz','1992-05-14','Male','+63 912 345 6789','juan.delacruz@example.com','123 Rizal Ave, Sampaloc, Manila','Maria Dela Cruz','+63 912 345 6788',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(2,'PT-2026-002',NULL,'Angela',NULL,'Rosario','1998-11-20','Female','+63 922 456 7890','angela.rosario@example.com','45 Quezon Blvd, Quezon City','Roberto Rosario','+63 922 456 7891',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(3,'PT-2026-003',NULL,'Carlos',NULL,'Mendoza','1985-03-08','Male','+63 933 567 8901','carlos.mendoza@example.com','78 Makati Ave, Makati City','Elena Mendoza','+63 933 567 8902',0,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(4,'PT-2026-004',NULL,'Mark Laren',NULL,'Pass','2001-08-30','Male','+63 945 678 9012','beatrice.tan@example.com','12 Ortigas Center, Pasig City','David Tan','+63 945 678 9013',0,NULL,'2026-10-24 08:38:44','2026-10-24 10:34:00'),(5,'PT-2026-005',NULL,'Archived',NULL,'Sample Patient','1980-01-01','Other','+63 955 000 1111','archived@example.com','Old Address, Manila','Contact Person','+63 955 000 1112',1,NULL,'2026-10-24 08:38:44','2026-10-24 08:38:44'),(7,'PT-2026-0099',6,'Juan',NULL,'Dela Cruz','1995-06-15','Male','09171234567','patient@example.com','Block 1 Lot 10, Sampaguita St. Maligaya Park, Quezon City',NULL,NULL,0,NULL,'2026-10-24 13:23:27','2026-10-24 13:23:27');
-/*!40000 ALTER TABLE `patients` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `payment_adjustments`
---
-
-DROP TABLE IF EXISTS `payment_adjustments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `payment_adjustments` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `payment_id` int(11) DEFAULT NULL,
-  `bill_id` int(11) NOT NULL,
-  `adjustment_type` enum('Void','Discount','Correction') NOT NULL,
-  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `reason` text NOT NULL,
-  `approved_by` int(11) DEFAULT NULL,
-  `created_by` int(11) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bill` (`bill_id`),
-  KEY `idx_payment` (`payment_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `payment_adjustments`
---
-
-LOCK TABLES `payment_adjustments` WRITE;
-/*!40000 ALTER TABLE `payment_adjustments` DISABLE KEYS */;
-/*!40000 ALTER TABLE `payment_adjustments` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `payments`
---
-
-DROP TABLE IF EXISTS `payments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `payments` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `transaction_number` varchar(30) NOT NULL,
-  `bill_id` int(11) NOT NULL,
-  `patient_id` int(11) NOT NULL,
-  `cashier_id` int(11) NOT NULL,
-  `amount` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `payment_method` enum('Cash','GCash','Bank Transfer','Credit Card','Debit Card') NOT NULL DEFAULT 'Cash',
-  `payment_reference` varchar(100) DEFAULT NULL,
-  `payment_date` datetime NOT NULL,
-  `status` enum('Valid','Voided') NOT NULL DEFAULT 'Valid',
-  `notes` text,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `transaction_number` (`transaction_number`),
-  KEY `idx_bill` (`bill_id`),
-  KEY `idx_patient` (`patient_id`),
-  KEY `idx_cashier` (`cashier_id`),
-  KEY `idx_status` (`status`),
-  KEY `idx_date` (`payment_date`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `payments`
---
-
-LOCK TABLES `payments` WRITE;
-/*!40000 ALTER TABLE `payments` DISABLE KEYS */;
-INSERT INTO `payments` VALUES (1,'PAY-2026-0001',1,1,5,1000.00,'Cash',NULL,'2026-10-24 10:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28'),(2,'PAY-2026-0002',2,2,5,1000.00,'GCash','GC-952761437','2026-10-24 09:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28'),(3,'PAY-2026-0003',4,4,5,6000.00,'GCash','GC-673447093','2026-10-24 07:33:28','Valid','Standard cashier collection','2026-10-24 12:33:28');
-/*!40000 ALTER TABLE `payments` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `receipts`
---
-
-DROP TABLE IF EXISTS `receipts`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `receipts` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `receipt_number` varchar(30) NOT NULL,
-  `payment_id` int(11) NOT NULL,
-  `bill_id` int(11) NOT NULL,
-  `patient_id` int(11) NOT NULL,
-  `issued_by` int(11) NOT NULL,
-  `issued_at` datetime NOT NULL,
-  `reprint_count` int(11) NOT NULL DEFAULT '0',
-  `last_reprinted_at` datetime DEFAULT NULL,
-  `notes` text,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `receipt_number` (`receipt_number`),
-  KEY `idx_payment` (`payment_id`),
-  KEY `idx_bill` (`bill_id`),
-  KEY `idx_patient` (`patient_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `receipts`
---
-
-LOCK TABLES `receipts` WRITE;
-/*!40000 ALTER TABLE `receipts` DISABLE KEYS */;
-INSERT INTO `receipts` VALUES (1,'OR-2026-0001',1,1,1,5,'2026-10-24 10:33:28',0,NULL,NULL,'2026-10-24 12:33:28'),(2,'OR-2026-0002',2,2,2,5,'2026-10-24 09:33:28',0,NULL,NULL,'2026-10-24 12:33:28'),(3,'OR-2026-0003',3,4,4,5,'2026-10-24 07:33:28',0,NULL,NULL,'2026-10-24 12:33:28');
-/*!40000 ALTER TABLE `receipts` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `services`
---
-
-DROP TABLE IF EXISTS `services`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `services` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `service_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `category` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'General Dentistry',
-  `standard_fee` decimal(10,2) DEFAULT '0.00',
-  `duration_minutes` int(11) NOT NULL DEFAULT '30',
-  `is_active` tinyint(1) DEFAULT '1',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `service_name` (`service_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `services`
---
-
-LOCK TABLES `services` WRITE;
-/*!40000 ALTER TABLE `services` DISABLE KEYS */;
-INSERT INTO `services` VALUES (1,'Routine Dental Cleaning & Scaling','Preventive',1500.00,30,1,'2026-10-24 11:56:27'),(2,'Composite Tooth Filling (Light-Cured)','Restorative',1800.00,45,1,'2026-10-24 11:56:27'),(3,'Orthodontic Consultation & Evaluation','Orthodontics',1000.00,30,1,'2026-10-24 11:56:27'),(4,'Orthodontic Bracket Adjustment','Orthodontics',1200.00,30,1,'2026-10-24 11:56:27'),(5,'Simple Tooth Extraction','Oral Surgery',2000.00,45,1,'2026-10-24 11:56:27'),(6,'Surgical Wisdom Tooth Removal','Oral Surgery',7500.00,60,1,'2026-10-24 11:56:27'),(7,'Root Canal Therapy Evaluation','Endodontics',1500.00,45,1,'2026-10-24 11:56:27'),(8,'Complete Root Canal Therapy (Molar)','Endodontics',8500.00,60,1,'2026-10-24 11:56:27'),(9,'In-Clinic Laser Teeth Whitening','Cosmetic',9500.00,60,1,'2026-10-24 11:56:27'),(10,'Porcelain Dental Crown & Bridge Prep','Prosthodontics',12000.00,60,1,'2026-10-24 11:56:27'),(11,'Comprehensive Oral Examination & X-Ray','Diagnostic',800.00,30,1,'2026-10-24 11:56:27');
-/*!40000 ALTER TABLE `services` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -821,47 +755,113 @@ INSERT INTO `treatment_records` VALUES (1,'TR-2026-0001',1,2,1,2,1,'Complete Ult
 UNLOCK TABLES;
 
 --
--- Table structure for table `users`
+-- Table structure for table `appointment_history`
 --
 
-DROP TABLE IF EXISTS `users`;
+DROP TABLE IF EXISTS `appointment_history`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `users` (
+CREATE TABLE `appointment_history` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `username` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `contact_number` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `google_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `auth_provider` enum('local','google') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'local',
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `role` enum('Admin','Dentist','Receptionist','Cashier','Patient') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Patient',
-  `status` enum('Active','Inactive') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
+  `appointment_id` int(11) NOT NULL,
+  `previous_status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `new_status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `changed_by` int(11) DEFAULT NULL,
+  `change_reason` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `username` (`username`),
-  UNIQUE KEY `email` (`email`),
-  UNIQUE KEY `google_id` (`google_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  KEY `fk_appthist_appt` (`appointment_id`),
+  CONSTRAINT `fk_appthist_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `users`
+-- Dumping data for table `appointment_history`
 --
 
-LOCK TABLES `users` WRITE;
-/*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Dra. Julie B. Surara','admin','admin@brightsmileclinic.com','+63 917 111 2233','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Admin','Active','2026-10-24 08:38:44','2026-10-24 09:57:14'),(2,'Dra. Julie B. Surara (Orthodontist)','dr.smith','sarah.smith@brightsmileclinic.com','+63 918 222 3344','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Dentist','Active','2026-10-24 08:38:44','2026-10-24 10:59:43'),(3,'Dra. Jhela Elorde (Endodontist)','dr.reyes','miguel.reyes@brightsmileclinic.com','+63 919 333 4455','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Dentist','Active','2026-10-24 08:38:44','2026-10-24 08:53:29'),(4,'Maria Clara Santos (Front Desk)','receptionist','reception@brightsmileclinic.com','+63 920 444 5566','$2y$10$XTxH6FQw9IHvoFF4g03vNe7oKBjk2oT19P7fMyd5cQaDSac7bEY9y',NULL,'local',NULL,'Receptionist','Active','2026-10-24 08:38:44','2026-10-24 08:53:29'),(5,'Elena Ramos (Cashier)','cashier','cashier@brightsmile.com','09175558899','$2y$10$G3wt6JGSm5jIqq3unx.0l.xXYfvzntgOmyhHTon9xb7oPBnIJqDHO',NULL,'local',NULL,'Cashier','Active','2026-10-24 12:33:28','2026-10-24 12:33:28'),(6,'Juan Dela Cruz','patient.demo','patient@example.com','09171234567','$2y$10$IL3dNi7dkYxUfr3SYIdLwOgJFDt5RV60UojjtzKNUcarGas55Z5lK',NULL,'local','2026-10-24 13:23:27','Patient','Active','2026-10-24 13:23:27','2026-10-24 13:23:27');
-/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+LOCK TABLES `appointment_history` WRITE;
+/*!40000 ALTER TABLE `appointment_history` DISABLE KEYS */;
+INSERT INTO `appointment_history` VALUES (1,2,'Confirmed','Checked-in',4,'Patient checked in at front desk','2026-10-24 17:11:30'),(2,8,NULL,'Pending',6,'Appointment request submitted online by patient','2026-10-26 04:48:47');
+/*!40000 ALTER TABLE `appointment_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
--- Current Database: `dental_clinic_db`
+-- Table structure for table `appointment_reminders`
 --
 
+DROP TABLE IF EXISTS `appointment_reminders`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `appointment_reminders` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `appointment_id` int(11) NOT NULL,
+  `patient_id` int(11) NOT NULL,
+  `reminder_type` enum('24_hours','2_hours','custom') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `reminder_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `scheduled_at` datetime NOT NULL,
+  `sent_at` datetime DEFAULT NULL,
+  `status` enum('scheduled','sent','cancelled','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'scheduled',
+  `channel` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'in_app',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `reminder_key` (`reminder_key`),
+  KEY `fk_remind_patient` (`patient_id`),
+  KEY `idx_remind_status_sched` (`status`,`scheduled_at`),
+  KEY `idx_remind_appt` (`appointment_id`),
+  CONSTRAINT `fk_remind_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_remind_patient` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `appointment_reminders`
+--
+
+LOCK TABLES `appointment_reminders` WRITE;
+/*!40000 ALTER TABLE `appointment_reminders` DISABLE KEYS */;
+/*!40000 ALTER TABLE `appointment_reminders` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `notifications`
+--
+
+DROP TABLE IF EXISTS `notifications`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `notifications` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL,
+  `patient_id` int(11) NOT NULL,
+  `appointment_id` int(11) DEFAULT NULL,
+  `notification_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `channel` enum('in_app','email','sms') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'in_app',
+  `delivery_status` enum('pending','sent','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sent',
+  `read_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_notif_appt` (`appointment_id`),
+  KEY `idx_notif_patient` (`patient_id`),
+  KEY `idx_notif_user` (`user_id`),
+  KEY `idx_notif_read` (`read_at`),
+  KEY `idx_notif_type` (`notification_type`),
+  CONSTRAINT `fk_notif_appt` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_notif_patient` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `notifications`
+--
+
+LOCK TABLES `notifications` WRITE;
+/*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
+INSERT INTO `notifications` VALUES (1,6,7,8,'REQUEST_SUBMITTED','Appointment Request Submitted','Your dental appointment request for \'In-Clinic Laser Teeth Whitening\' with Dra. Jhela Elorde (Endodontist) on Oct 27, 2026 at 09:00 AM has been submitted and is awaiting approval by our reception team. Reference: APT-2026-0008.','in_app','sent',NULL,'2026-10-26 04:48:47');
+/*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Final view structure for view `dentists`
