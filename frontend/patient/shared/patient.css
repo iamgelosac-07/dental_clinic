@@ -1,0 +1,330 @@
+/**
+ * Patient Portal Specific Stylesheet
+ * Location: dental_clinic/frontend/patient/shared/patient.css
+ */
+
+:root {
+    --patient-primary: #7c3aed;
+    --patient-primary-dark: #6d28d9;
+    --patient-teal: #8b5cf6;
+    --patient-accent: #a78bfa;
+    --patient-card-bg: #ffffff;
+    --patient-bg: #faf8ff;
+}
+
+/* Patient Layout Framework & Alignment Safeguards */
+.app-container,
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.main-wrapper,
+.main-content {
+    flex: 1;
+    margin-left: var(--sidebar-width, 260px) !important;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: calc(100% - var(--sidebar-width, 260px)) !important;
+    max-width: calc(100% - var(--sidebar-width, 260px)) !important;
+    box-sizing: border-box;
+    transition: margin-left 0.25s ease, width 0.25s ease, max-width 0.25s ease;
+}
+
+body.sidebar-collapsed .main-wrapper,
+body.sidebar-collapsed .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.top-header,
+.header-navbar {
+    height: var(--header-height, 70px);
+    background-color: var(--bg-surface, #ffffff);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+.page-content,
+.page-body {
+    flex: 1;
+    padding: 28px;
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 1400px;
+}
+
+@media (max-width: 992px) {
+    .main-wrapper,
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+.patient-split-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .patient-split-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+.patient-hero-card {
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 26px 30px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 28px -5px rgba(109, 40, 217, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.patient-hero-card h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.patient-hero-card p {
+    font-size: 13px;
+    color: #f3e8ff;
+    margin-top: 4px;
+}
+
+.patient-code-badge {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: monospace;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.patient-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.patient-metric-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.patient-metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+
+.patient-metric-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.patient-metric-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-top: 4px;
+}
+
+.patient-metric-subtext {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.patient-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.patient-icon-blue {
+    background: #f3e8ff;
+    color: #7c3aed;
+}
+
+.patient-icon-teal {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.patient-icon-emerald {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.patient-icon-amber {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.badge-patient {
+    background: #f3e8ff;
+    color: #6d28d9;
+    border: 1px solid #ddd6fe;
+}
+
+/* Patient Portal Modal Windows */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal.active {
+    display: flex !important;
+}
+
+.modal-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1051;
+}
+
+.modal-dialog {
+    position: relative;
+    z-index: 1052;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: color 0.15s;
+}
+
+.modal-close:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+}
+
+/* Time Slot Selection Pill Buttons */
+.slot-pill-btn {
+    transition: all 0.15s ease;
+}
+
+.slot-pill-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+}
+
+@media (max-width: 768px) {
+    .patient-hero-card {
+        padding: 20px;
+    }
+    .patient-hero-card h1 {
+        font-size: 19px;
+    }
+}
+
+@media print {
+    .sidebar, .header-navbar, .patient-hero-card, .btn, .no-print {
+        display: none !important;
+    }
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+/* Patient Portal Tables: Black (#000000) & Uniform Weight (600) for all values except Doctor / Specialist */
+.patient-portal-body .data-table:not(.patient-appts-table) tbody td,
+.patient-portal-body .data-table:not(.patient-appts-table) tbody td *:not(.material-symbols-outlined):not(.payment-status-badge):not(.btn-primary),
+.patient-portal-body .patient-appts-table tbody td:not(:nth-child(3)),
+.patient-portal-body .patient-appts-table tbody td:not(:nth-child(3)) *:not(.material-symbols-outlined):not(.btn-primary) {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.patient-portal-body .payment-status-badge {
+    color: #dc2626 !important;
+    font-weight: 700 !important;
+}
+
+.patient-portal-body .data-table tbody td .btn-primary {
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}

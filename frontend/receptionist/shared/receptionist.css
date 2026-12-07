@@ -1,0 +1,619 @@
+/* ================================================================
+   Receptionist Front Desk Module - Specialized Stylesheet
+   Location: dental_clinic/frontend/receptionist/shared/receptionist.css
+   ================================================================ */
+
+/* --- Status Badges --- */
+.badge-checked-in {
+    background: #ede9fe;
+    color: #5b21b6;
+    border: 1px solid #c4b5fd;
+    font-weight: 700;
+}
+
+.badge-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    font-weight: 700;
+}
+
+.badge-no-show {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    font-weight: 600;
+}
+
+/* --- Waiting Queue Cards & Timers --- */
+.waiting-patient-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+    margin-bottom: 12px;
+}
+
+.waiting-patient-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.wait-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 800;
+    font-family: monospace;
+}
+
+.wait-timer-pill.normal {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.wait-timer-pill.moderate {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.wait-timer-pill.long {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+    }
+}
+
+/* --- Duplicate Warning Alert --- */
+.duplicate-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius-md);
+    color: #92400e;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+/* --- Calendar Day & Time Grid --- */
+.calendar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.calendar-day-cell {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    min-height: 160px;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-day-cell.today {
+    border-color: var(--primary);
+    background: #faf5ff;
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+}
+
+.calendar-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+.calendar-appt-chip {
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: transform 0.15s ease;
+}
+
+.calendar-appt-chip:hover {
+    transform: scale(1.02);
+}
+
+.chip-confirmed {
+    background: #f3e8ff;
+    color: #5b21b6;
+    border-left: 3px solid #7c3aed;
+}
+
+.chip-checked-in {
+    background: #ede9fe;
+    color: #5b21b6;
+    border-left: 3px solid #7c3aed;
+}
+
+.chip-pending {
+    background: #f5f3ff;
+    color: #6d28d9;
+    border-left: 3px solid #8b5cf6;
+}
+
+.chip-in-progress {
+    background: #ede9fe;
+    color: #4c1d95;
+    border-left: 3px solid #6d28d9;
+}
+
+.chip-completed {
+    background: #faf5ff;
+    color: #6b21a8;
+    border-left: 3px solid #a855f7;
+}
+
+/* Walk-in patient tag */
+.walk-in-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    background: #f3e8ff;
+    color: #6d28d9;
+    padding: 2px 6px;
+    border-radius: var(--radius-full);
+}
+
+/* --- Receptionist Module Sub-Navigation Tabs --- */
+.module-subnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #e9d5ff;
+    border-radius: var(--radius-md);
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.module-subnav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.module-subnav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4b5563;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+}
+
+.module-subnav-tab:hover {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.module-subnav-tab.active {
+    background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+}
+
+.print-only-rec-appts-header {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    .module-subnav,
+    .rec-appts-header-actions,
+    .filter-bar,
+    #recAppointmentsTable th:last-child,
+    #recAppointmentsTable td:last-child {
+        display: none !important;
+    }
+
+    .print-only-rec-appts-header {
+        display: block !important;
+        margin-bottom: 12px;
+        text-align: center;
+        border-bottom: 1.5px solid #1e1b4b;
+        padding-bottom: 10px;
+    }
+
+    .print-only-rec-appts-header h2 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .print-only-rec-appts-header p {
+        font-size: 12px;
+        color: #475569;
+        margin: 0;
+    }
+
+    .card-header {
+        padding: 0 0 10px 0 !important;
+        border-bottom: none !important;
+    }
+
+    .table-responsive {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+    }
+
+    #recAppointmentsTable {
+        width: 100% !important;
+        table-layout: auto !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+    }
+
+    #recAppointmentsTable thead {
+        display: table-header-group;
+    }
+
+    #recAppointmentsTable tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    #recAppointmentsTable th,
+    #recAppointmentsTable td {
+        padding: 7px 8px !important;
+        white-space: normal !important;
+        word-break: break-word;
+        vertical-align: top;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    #recAppointmentsTable th {
+        background: #f8fafc !important;
+        color: #1e1b4b !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* Medical Alert Banner & Responsive Profile Grid */
+.medical-alert-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.medical-alert-banner.danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.medical-alert-banner.warning {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+
+.medical-alert-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.medical-alert-title {
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+@media (max-width: 1024px) {
+    .patient-profile-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Purple Template Calendar Shell (Day / Week / Month) */
+.cal-template-wrap {
+    background: #ffffff;
+    border: 1.5px solid #475569;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px -8px rgba(109, 40, 217, 0.14);
+}
+
+.cal-template-banner {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 60%, #8b5cf6 100%);
+    color: #ffffff;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cal-template-banner h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.cal-template-subbar {
+    background: #ffffff;
+    padding: 7px 18px;
+    border-bottom: 1.5px solid #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+}
+
+.cal-template-subbar-left {
+    font-weight: 600;
+    color: #334155;
+}
+
+.cal-template-subbar-right {
+    font-weight: 800;
+    color: #7c3aed;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.cal-template-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: #ffffff;
+    border-bottom: 1.5px solid #334155;
+}
+
+.cal-template-weekdays > div {
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0f172a;
+    border-right: 1px solid #475569;
+}
+
+.cal-template-weekdays > div:last-child {
+    border-right: none;
+}
+
+.cal-template-weekdays > div.is-weekend-col {
+    color: #7c3aed;
+}
+
+.cal-template-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: #475569;
+    gap: 1px;
+}
+
+.cal-template-cell {
+    background: #ffffff;
+    min-height: 142px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cal-template-cell.is-today {
+    background: #faf5ff;
+}
+
+.cal-template-cell-bar {
+    background: #8b5cf6;
+    color: #ffffff;
+    padding: 3px 8px;
+    min-height: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.cal-template-cell.is-today .cal-template-cell-bar {
+    background: #5b21b6;
+}
+
+.cal-day-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #6d28d9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+    flex-shrink: 0;
+}
+
+.cal-template-cell.is-today .cal-day-circle {
+    background: #ede9fe;
+    color: #4c1d95;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.cal-template-cell-body {
+    padding: 6px 8px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.cal-template-week-body {
+    padding: 8px 9px;
+    flex: 1;
+    min-height: 440px;
+    overflow-y: auto;
+}
+
+.cal-template-entry {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+    padding: 4px 5px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+    font-size: 11.5px;
+    line-height: 1.3;
+}
+
+.cal-template-entry:hover {
+    background: #f3e8ff;
+}
+
+.cal-template-entry-time {
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.cal-template-entry-title {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-template-entry-sub {
+    font-size: 10px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-template-entry.is-weekend-entry .cal-template-entry-time,
+.cal-template-entry.is-weekend-entry .cal-template-entry-title,
+.cal-template-entry.is-weekend-entry .cal-template-entry-sub {
+    color: #7c3aed;
+}
+
+.cal-template-notes-cell {
+    background: #ffffff;
+    padding: 12px 16px;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.cal-template-notes-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #1e1b4b;
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+}
+
+.cal-template-notes-body {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+/* Front Desk Portal Tables: Black (#000000) & Uniform Weight (600) except Status, Billing, Type, and Action Buttons */
+.receptionist-portal-body .data-table tbody td,
+.receptionist-portal-body .data-table tbody td > div:not(.table-action-group):not(.patient-avatar-badge),
+.receptionist-portal-body .data-table tbody td > span:not(.badge):not(.material-symbols-outlined),
+.receptionist-portal-body .data-table tbody td > div:not(.table-action-group) > span:not(.badge):not(.material-symbols-outlined),
+.receptionist-portal-body .data-table tbody td > a:not(.btn):not(.action-btn),
+.receptionist-portal-body .data-table tbody td > div:not(.table-action-group) > a:not(.btn):not(.action-btn),
+.receptionist-portal-body .data-table tbody td strong {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.receptionist-portal-body .data-table tbody td .btn-primary,
+.receptionist-portal-body .data-table tbody td .btn-primary *,
+.receptionist-portal-body .data-table tbody td .btn-teal,
+.receptionist-portal-body .data-table tbody td .btn-teal * {
+    color: #ffffff !important;
+}

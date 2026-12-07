@@ -1,0 +1,494 @@
+/* Dental Records Module - Minimalist Violet & White */
+
+/* 4 Summary KPI Tiles */
+.records-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+@media (max-width: 1100px) {
+    .records-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .records-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.record-metric-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.record-metric-card:hover {
+    border-color: #c4b5fd;
+    box-shadow: var(--shadow-md);
+}
+
+.record-metric-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.record-metric-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.record-metric-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.record-metric-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.record-metric-icon .material-symbols-outlined {
+    font-size: 20px;
+}
+
+/* Main Card & Header */
+.records-card {
+    padding: 22px 24px;
+}
+
+.records-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.records-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.records-subtitle {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin: 2px 0 0 0;
+}
+
+/* Toolbar: Filter Pills, Search & Dentist Select */
+.records-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.record-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.record-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.record-pill:hover {
+    background: var(--bg-subtle);
+    color: var(--primary);
+    border-color: #ddd6fe;
+}
+
+.record-pill.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+.record-pill-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    color: var(--primary);
+}
+
+.record-pill.active .record-pill-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.records-filters-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.records-search-box {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+}
+
+.records-search-box .material-symbols-outlined {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.records-search-box .search-input {
+    width: 100%;
+    height: 40px;
+    font-size: 13.5px;
+    padding-left: 38px;
+}
+
+.record-dentist-select {
+    height: 40px;
+    padding: 6px 14px;
+    font-size: 13.5px;
+    min-width: 240px;
+    width: auto;
+}
+
+/* Table Cells & Typography Hierarchy */
+.rec-cell-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.rec-cell-primary {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.35;
+}
+
+.rec-cell-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    margin-top: 2px;
+}
+
+.rec-code-inline {
+    font-family: monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.rec-treatment-truncate {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.teeth-pill {
+    display: inline-block;
+    padding: 1px 7px;
+    background: var(--bg-subtle);
+    color: var(--primary);
+    border: 1px solid #ddd6fe;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+}
+
+.followup-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    background: #f8fafc;
+    color: var(--text-secondary);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-full);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.followup-pill.upcoming {
+    background: var(--bg-subtle);
+    color: var(--primary);
+    border-color: #ddd6fe;
+}
+
+.bill-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: var(--radius-full);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.bill-pill-paid {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+}
+
+.bill-pill-partial {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.bill-pill-unpaid {
+    background: var(--bg-subtle);
+    color: var(--primary);
+    border: 1px solid #ddd6fe;
+}
+
+/* Row Action Buttons */
+.table-action-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    text-decoration: none;
+}
+
+.action-btn .material-symbols-outlined {
+    font-size: 15px;
+}
+
+.action-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--primary);
+    border-color: #c4b5fd;
+}
+
+.action-btn-danger:hover {
+    background: #fef2f2;
+    color: var(--danger);
+    border-color: #fecaca;
+}
+
+.records-empty {
+    text-align: center;
+    padding: 36px 16px !important;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* Modal & Summary View */
+.modal-subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin: 2px 0 0 0;
+}
+
+.record-summary-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.record-summary-patient {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 2px 0;
+}
+
+.record-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    background: #faf8ff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+}
+
+.record-detail-item h5 {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin: 0 0 3px 0;
+}
+
+.record-detail-item p {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.45;
+    margin: 0;
+}
+
+.delete-confirm-box {
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+}
+
+.delete-target-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.delete-target-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--primary);
+    font-family: monospace;
+    margin-top: 2px;
+}
+
+.delete-warning-text {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.print-only-record-header {
+    display: none;
+}
+
+/* Printable Record Summary Area */
+@media print {
+    .records-metrics-grid,
+    .records-card {
+        display: none !important;
+    }
+
+    #viewRecordModal.active {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+    }
+
+    #viewRecordModal.active .modal-box {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        overflow: visible !important;
+        animation: none !important;
+    }
+
+    #viewRecordModal.active .modal-body {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    #viewRecordModal.active .modal-header-actions,
+    #viewRecordModal.active .modal-footer,
+    #viewRecordModal.active .modal-close-btn {
+        display: none !important;
+    }
+
+    .print-only-record-header {
+        display: block !important;
+        margin-bottom: 18px;
+        text-align: center;
+        border-bottom: 1px solid #1e1b4b;
+        padding-bottom: 12px;
+    }
+
+    .print-only-record-header h2 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .print-only-record-header p {
+        font-size: 12px;
+        color: #475569;
+        margin: 0;
+    }
+}

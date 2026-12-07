@@ -1,0 +1,365 @@
+/* Dashboard Module Specific Styles - Clean Minimalist Violet & White */
+.dash-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dash-greeting {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dash-greeting-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+}
+
+.dash-greeting-subtitle {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dash-greeting-subtitle .material-symbols-outlined {
+    font-size: 15px;
+    color: var(--primary);
+}
+
+.dash-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 4 Core KPI Tiles */
+.dashboard-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .dashboard-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.metric-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.metric-card:hover {
+    border-color: #c4b5fd;
+    box-shadow: var(--shadow-md);
+}
+
+.metric-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.metric-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.metric-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.metric-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.metric-icon-box .material-symbols-outlined {
+    font-size: 20px;
+}
+
+/* 2-Panel Workspace Grid */
+.dashboard-split-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dash-main-card {
+    margin-bottom: 0;
+    padding: 22px 24px;
+}
+
+.dash-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dash-side-stack .card {
+    margin-bottom: 0;
+    padding: 22px 24px;
+}
+
+/* Tab Switcher */
+.dash-tabs {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.dash-tab-btn {
+    padding: 6px 14px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.dash-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.dash-tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(109, 40, 217, 0.08);
+}
+
+.dash-tab-count {
+    font-size: 11.5px;
+    font-weight: 400;
+    opacity: 0.8;
+    margin-left: 2px;
+}
+
+.dash-tab-panel {
+    display: none;
+}
+
+.dash-tab-panel.active {
+    display: block;
+}
+
+/* Table Primary & Subtitle Hierarchy */
+.cell-time {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+.cell-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.cell-subtime {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.cell-primary-link {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: inline-block;
+}
+
+.cell-primary-link:hover {
+    color: var(--primary);
+}
+
+.cell-subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.cell-dentist {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.dash-empty-state {
+    text-align: center;
+    padding: 44px 20px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.dash-empty-state .material-symbols-outlined {
+    font-size: 32px;
+    color: #c4b5fd;
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* Status Overview Bars */
+.status-chart-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.status-chart-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.status-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.status-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.status-meta {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.status-chart-track {
+    width: 100%;
+    height: 7px;
+    background: var(--bg-subtle);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.status-chart-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--primary);
+    transition: width 0.6s ease-out;
+}
+
+/* Recent Patients Compact List */
+.recent-patient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recent-patient-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.recent-patient-row:hover {
+    background: var(--bg-subtle);
+    border-color: #c4b5fd;
+}
+
+.recent-patient-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.recent-patient-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.recent-patient-name {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.recent-patient-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-top: 1px;
+}

@@ -1,0 +1,1052 @@
+/* D.O.C Clinic Login & Registration Module - Violet & White UI/UX with HD Clinical Background */
+.login-page-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ede9fe;
+    background-image:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(196, 181, 253, 0.26) 50%, rgba(224, 242, 254, 0.32) 100%),
+        url('../assets/images/login_bg_hd.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
+    padding: 18px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    position: relative;
+    overflow-x: hidden;
+}
+
+@media (min-width: 1200px) {
+    .login-page-body {
+        background-position: 60% center;
+    }
+}
+
+.login-card-container {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(250, 245, 255, 0.52) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 22px;
+    box-shadow: 0 24px 55px -12px rgba(109, 40, 217, 0.22), 0 0 36px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    padding: 22px 28px;
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.login-card-container .form-group {
+    margin-bottom: 10px;
+}
+
+.login-card-container .form-label {
+    color: #1e1b4b;
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+}
+
+.login-card-container .form-control {
+    height: 38px;
+    padding: 7px 12px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(221, 214, 254, 0.95);
+    border-radius: 10px;
+    color: #0f172a;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.05);
+    transition: all 0.16s ease;
+}
+
+.login-card-container .search-input-wrapper .form-control.search-input {
+    padding-left: 38px;
+}
+
+.login-card-container .form-control:focus {
+    background: #ffffff;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    outline: none;
+}
+
+.login-card-container .form-control::placeholder {
+    font-size: 11.5px;
+    color: rgba(15, 23, 42, 0.20);
+    opacity: 1;
+}
+
+.login-brand-header {
+    text-align: center;
+    margin-bottom: 14px;
+    background: transparent;
+}
+
+.login-logo-circle {
+    width: 72px;
+    height: 82px;
+    margin: 0 auto 6px;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    padding: 0;
+}
+
+.login-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.login-brand-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e1b4b;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px rgba(255, 255, 255, 0.75);
+}
+
+.login-brand-header p {
+    font-size: 12px;
+    color: #1e293b;
+    margin-top: 2px;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.login-badge-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    background-color: #f3e8ff;
+    color: #6d28d9;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.password-input-group {
+    position: relative;
+}
+
+.password-input-group input {
+    padding-right: 40px;
+}
+
+.toggle-password-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #475569;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s;
+}
+
+.toggle-password-btn:hover {
+    color: #7c3aed;
+}
+
+.login-alert {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.login-alert-danger {
+    background-color: rgba(254, 226, 226, 0.9);
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.login-alert-success {
+    background-color: rgba(243, 232, 255, 0.9);
+    border: 1px solid #d8b4fe;
+    color: #5b21b6;
+}
+
+.login-submit-btn {
+    width: 100%;
+    height: 40px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    margin-top: 4px;
+}
+
+.login-submit-btn:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 10px 24px rgba(124, 58, 237, 0.42);
+    transform: translateY(-1px);
+}
+
+.login-submit-btn:active {
+    transform: translateY(0);
+}
+
+.login-remember-forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.login-remember-forgot label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #1e293b;
+    cursor: pointer;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.login-remember-forgot input[type="checkbox"] {
+    accent-color: #7c3aed;
+}
+
+.login-remember-forgot a {
+    color: #5b21b6;
+    text-decoration: none;
+    font-weight: 700;
+    transition: color 0.15s;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.login-remember-forgot a:hover {
+    color: #4c1d95;
+    text-decoration: underline;
+}
+
+.login-separator {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 12px 0 10px;
+}
+
+.login-separator::before,
+.login-separator::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.login-separator span {
+    padding: 0 10px;
+    color: #4c1d95;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.google-signin-btn {
+    width: 100%;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #1e1b4b;
+    font-size: 13.5px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.08);
+}
+
+.google-signin-btn:hover {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: #a78bfa;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.14);
+}
+
+.google-icon-svg {
+    width: 18px;
+    height: 18px;
+}
+
+.register-prompt-box {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.45);
+    text-align: center;
+    font-size: 12.5px;
+    color: #1e293b;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.register-prompt-box a {
+    color: #5b21b6;
+    font-weight: 800;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.register-prompt-box a:hover {
+    color: #4c1d95;
+    text-decoration: underline;
+}
+
+.demo-credentials-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background-color: rgba(250, 245, 255, 0.7);
+    border: 1px dashed #c4b5fd;
+    border-radius: 10px;
+    font-size: 11px;
+    color: #475569;
+}
+
+.demo-credentials-box p {
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #1e1b4b;
+}
+
+
+/* ==========================================================================
+   Landing Portal + Top Navigation Bar + Login Modal (Violet & White Glass)
+   ========================================================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+.login-portal-body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #ede9fe;
+    background-image:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(196, 181, 253, 0.26) 50%, rgba(224, 242, 254, 0.32) 100%),
+        url('../assets/images/login_bg_hd.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
+    color: #1e1b4b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.5;
+}
+
+/* Sticky Frosted-Glass Top Navigation Bar */
+.portal-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 245, 255, 0.68) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px -10px rgba(109, 40, 217, 0.14);
+}
+
+.portal-navbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.portal-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #1e1b4b;
+    flex-shrink: 0;
+}
+
+.portal-brand-logo {
+    width: 42px;
+    height: 46px;
+    object-fit: contain;
+}
+
+.portal-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.portal-brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #1e1b4b;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.portal-brand-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.portal-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.portal-nav-link {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e1b4b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.portal-nav-link:hover,
+.portal-nav-link.active {
+    color: #6d28d9;
+}
+
+.portal-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.portal-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    box-shadow: 0 10px 20px -5px rgba(109, 40, 217, 0.38);
+}
+
+.portal-btn-primary:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 24px -6px rgba(109, 40, 217, 0.45);
+}
+
+.portal-btn-primary .material-symbols-outlined,
+.portal-btn-outline .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.portal-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #5b21b6;
+    border: 1.5px solid rgba(196, 181, 253, 0.95);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.portal-btn-outline:hover {
+    background: #f5f3ff;
+    border-color: #7c3aed;
+    color: #4c1d95;
+}
+
+.portal-btn-lg {
+    padding: 12px 24px;
+    font-size: 14px;
+    border-radius: 11px;
+}
+
+.portal-mobile-toggle {
+    display: none;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid rgba(196, 181, 253, 0.95);
+    border-radius: 10px;
+    padding: 7px;
+    color: #1e1b4b;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+}
+
+.portal-mobile-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 20px 18px;
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid rgba(221, 214, 254, 0.8);
+}
+
+.portal-mobile-drawer.open {
+    display: flex;
+}
+
+.portal-mobile-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e1b4b;
+    text-decoration: none;
+    padding: 6px 0;
+}
+
+.portal-mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(221, 214, 254, 0.8);
+}
+
+/* Main Landing Content */
+.portal-main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.portal-hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.portal-hero-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 245, 255, 0.56) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    padding: 36px 34px;
+    box-shadow: 0 24px 55px -12px rgba(109, 40, 217, 0.2), 0 0 36px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.portal-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.portal-hero-badge .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.portal-hero-title {
+    margin: 0 0 10px 0;
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 800;
+    color: #1e1b4b;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+}
+
+.portal-hero-subtitle {
+    margin: 0 0 22px 0;
+    font-size: 15px;
+    color: #334155;
+    font-weight: 500;
+    max-width: 680px;
+}
+
+.portal-hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Clinic & Dentist Information Strip */
+.portal-info-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.portal-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.76) 0%, rgba(250, 245, 255, 0.62) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 14px 30px -10px rgba(109, 40, 217, 0.16);
+}
+
+.portal-info-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #ede9fe;
+    color: #6d28d9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.portal-info-icon .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.portal-info-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6d28d9;
+    margin-bottom: 2px;
+}
+
+.portal-info-value {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e1b4b;
+    line-height: 1.4;
+}
+
+/* Dental Services Grid Section */
+.portal-services-section {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 245, 255, 0.56) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 24px 55px -12px rgba(109, 40, 217, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.portal-services-header {
+    margin-bottom: 18px;
+}
+
+.portal-services-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e1b4b;
+}
+
+.portal-services-header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #475569;
+    font-weight: 500;
+}
+
+.portal-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.portal-service-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(221, 214, 254, 0.95);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: default;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.06);
+}
+
+.portal-service-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #ede9fe;
+    color: #6d28d9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.portal-service-icon .material-symbols-outlined {
+    font-size: 19px;
+}
+
+.portal-service-info {
+    min-width: 0;
+}
+
+.portal-service-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e1b4b;
+    line-height: 1.35;
+}
+
+.portal-service-desc {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.4;
+}
+
+/* Centered Login Modal Overlay */
+.login-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(30, 27, 75, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 20px 16px;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.login-modal-overlay.active {
+    display: flex;
+}
+
+.login-modal-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(250, 245, 255, 0.72) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+    box-shadow: 0 24px 55px -12px rgba(109, 40, 217, 0.28), 0 0 36px rgba(255, 255, 255, 0.35);
+    padding: 26px 28px 24px;
+}
+
+.login-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(221, 214, 254, 0.95);
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e1b4b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.login-modal-close:hover {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.login-modal-close .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* Google Map Card (Clinic & Dentist Info Screen) */
+.portal-map-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(250, 245, 255, 0.52) 100%);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    padding: 26px 28px;
+    box-shadow: 0 24px 55px -12px rgba(109, 40, 217, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.portal-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.portal-map-header h3 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #1e1b4b;
+}
+
+.portal-map-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+}
+
+.portal-map-frame-wrap {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.08);
+    background: transparent;
+}
+
+.portal-map-frame {
+    width: 100%;
+    height: 560px;
+    border: 0;
+    display: block;
+}
+
+/* Centered Home Hero + Customer Welcome Conversation */
+.portal-home-main {
+    min-height: calc(100vh - 76px);
+    justify-content: center;
+    align-items: center;
+}
+
+.portal-hero-centered {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.portal-hero-wide {
+    max-width: 1080px;
+}
+
+.portal-hero-split-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 42px 44px;
+}
+
+.portal-hero-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.portal-hero-heading-col {
+    flex: 1;
+    min-width: 0;
+}
+
+.portal-hero-heading-col .portal-hero-subtitle {
+    margin-bottom: 0;
+}
+
+.portal-hero-title-lg {
+    font-size: clamp(30px, 3.6vw, 44px);
+}
+
+.portal-hero-logo-col {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.portal-hero-logo-box {
+    width: 155px;
+    height: 155px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+.portal-hero-logo-img {
+    width: 100%;
+    max-width: 145px;
+    max-height: 145px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 860px) {
+    .portal-hero-split-card {
+        padding: 30px 24px;
+        text-align: center;
+    }
+
+    .portal-hero-top-row {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .portal-hero-logo-col {
+        order: -1;
+    }
+
+    .portal-hero-split-card .portal-hero-cta {
+        justify-content: center;
+    }
+
+    .portal-hero-logo-box {
+        width: 124px;
+        height: 124px;
+        padding: 0;
+    }
+
+    .portal-hero-logo-img {
+        max-width: 115px;
+        max-height: 115px;
+    }
+}
+
+.portal-hero-card-centered {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.portal-hero-card-centered .portal-hero-subtitle {
+    margin: 0 auto 24px auto;
+}
+
+.portal-hero-card-centered .portal-hero-cta {
+    justify-content: center;
+}
+
+.portal-welcome-conversation {
+    margin-top: 26px;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(221, 214, 254, 0.95);
+    border-radius: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    max-width: 680px;
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.08);
+}
+
+.portal-welcome-conversation .material-symbols-outlined {
+    font-size: 22px;
+    color: #6d28d9;
+    background: #ede9fe;
+    padding: 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.portal-welcome-conversation p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.portal-welcome-conversation strong {
+    color: #1e1b4b;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+
+    .portal-nav-links,
+    .portal-nav-actions {
+        display: none;
+    }
+
+    .portal-mobile-toggle {
+        display: inline-flex;
+    }
+
+    .portal-info-strip,
+    .portal-services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .portal-navbar-inner {
+        padding: 10px 16px;
+    }
+
+    .portal-main-content {
+        padding: 22px 16px 40px;
+    }
+
+    .portal-hero-card,
+    .portal-services-section {
+        padding: 22px 18px;
+    }
+
+    .portal-info-strip,
+    .portal-services-grid {
+        grid-template-columns: 1fr;
+    }
+}
