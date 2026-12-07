@@ -22,22 +22,25 @@ function getDBConnectionConfig() {
 
     $candidates = [];
 
-    if ($configuredPort && $configuredUser !== false) {
+    if ($configuredUser !== false) {
         $candidates[] = [
             'host' => $host,
-            'port' => (int)$configuredPort,
+            'port' => (int)($configuredPort ?: 3306),
             'user' => $configuredUser,
-            'pass' => $configuredPass !== false ? $configuredPass : 'root'
+            'pass' => $configuredPass !== false ? $configuredPass : ''
         ];
     }
 
-    // Common MAMP (macOS and Windows) configurations
-    $candidates[] = ['host' => $host, 'port' => 3306, 'user' => 'root', 'pass' => 'root'];
-    $candidates[] = ['host' => $host, 'port' => 8889, 'user' => 'root', 'pass' => 'root'];
-    $candidates[] = ['host' => $host, 'port' => 3306, 'user' => 'root', 'pass' => ''];
-    $candidates[] = ['host' => $host, 'port' => 8889, 'user' => 'root', 'pass' => ''];
-    $candidates[] = ['host' => 'localhost', 'port' => 3306, 'user' => 'root', 'pass' => 'root'];
-    $candidates[] = ['host' => 'localhost', 'port' => 8889, 'user' => 'root', 'pass' => 'root'];
+    // Only fall back to local MAMP defaults when no remote DB_HOST is configured
+    if (!getenv('DB_HOST')) {
+        // Common MAMP (macOS and Windows) configurations
+        $candidates[] = ['host' => $host, 'port' => 3306, 'user' => 'root', 'pass' => 'root'];
+        $candidates[] = ['host' => $host, 'port' => 8889, 'user' => 'root', 'pass' => 'root'];
+        $candidates[] = ['host' => $host, 'port' => 3306, 'user' => 'root', 'pass' => ''];
+        $candidates[] = ['host' => $host, 'port' => 8889, 'user' => 'root', 'pass' => ''];
+        $candidates[] = ['host' => 'localhost', 'port' => 3306, 'user' => 'root', 'pass' => 'root'];
+        $candidates[] = ['host' => 'localhost', 'port' => 8889, 'user' => 'root', 'pass' => 'root'];
+    }
 
     return [$dbname, $candidates];
 }
@@ -51,21 +54,49 @@ function getDB() {
     list($dbname, $candidates) = getDBConnectionConfig();
     $lastError = null;
 
+    $isRemoteDb = (bool)getenv('DB_HOST');
+    $sslCa      = getenv('DB_SSL_CA');
+    $useSsl     = $sslCa || in_array(strtolower((string)getenv('DB_SSL')), ['1', 'true', 'required'], true);
+
     foreach ($candidates as $cand) {
         try {
-            $dsn = "mysql:host={$cand['host']};port={$cand['port']};charset=utf8mb4";
+            $dsn = $isRemoteDb
+                ? "mysql:host={$cand['host']};port={$cand['port']};dbname={$dbname};charset=utf8mb4"
+                : "mysql:host={$cand['host']};port={$cand['port']};charset=utf8mb4";
             $options = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
-                PDO::ATTR_TIMEOUT            => 2,
+                PDO::ATTR_TIMEOUT            => $isRemoteDb ? 5 : 2,
             ];
+
+            if ($useSsl) {
+                $caCandidates = array_filter([
+                    $sslCa ?: null,
+                    '/etc/pki/tls/certs/ca-bundle.crt',
+                    '/etc/ssl/certs/ca-certificates.crt',
+                    '/etc/ssl/certs/ca-bundle.crt',
+                    '/etc/ssl/cert.pem',
+                    function_exists('openssl_get_cert_locations') ? (openssl_get_cert_locations()['default_cert_file'] ?? null) : null,
+                ]);
+                foreach ($caCandidates as $caCandidate) {
+                    if (is_string($caCandidate) && $caCandidate !== '' && file_exists($caCandidate)) {
+                        $options[PDO::MYSQL_ATTR_SSL_CA] = $caCandidate;
+                        break;
+                    }
+                }
+                if (!$sslCa && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                }
+            }
 
             $tempPdo = new PDO($dsn, $cand['user'], $cand['pass'], $options);
 
-            // Ensure database exists
-            $tempPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbname}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $tempPdo->exec("USE `{$dbname}`");
+            if (!$isRemoteDb) {
+                // Ensure database exists in local MAMP
+                $tempPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbname}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $tempPdo->exec("USE `{$dbname}`");
+            }
 
             // Verify if tables exist, if not, auto-run setup.sql
             $tables = $tempPdo->query("SHOW TABLES LIKE 'users'")->fetchAll();
