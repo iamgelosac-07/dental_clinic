@@ -132,6 +132,10 @@ body.sidebar-collapsed .main-content {
     margin-bottom: 24px;
 }
 
+.patient-metrics-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .patient-metric-card {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -290,11 +294,110 @@ body.sidebar-collapsed .main-content {
 }
 
 @media (max-width: 768px) {
+    .patient-portal-body .top-header {
+        height: auto;
+        min-height: 60px;
+        padding: 10px 14px;
+        gap: 10px;
+    }
+    .patient-portal-body .header-left {
+        min-width: 0;
+        flex: 1;
+        gap: 10px;
+    }
+    .patient-portal-body .page-title-badge {
+        min-width: 0;
+        overflow: hidden;
+    }
+    .patient-portal-body .page-title {
+        font-size: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+    }
+    .patient-portal-body .header-right {
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    .patient-portal-body .user-profile-pill {
+        padding: 4px 10px 4px 6px;
+        gap: 8px;
+    }
+    .patient-portal-body .user-info {
+        max-width: 115px;
+    }
+    .patient-portal-body .user-name {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .patient-portal-body .user-role {
+        font-size: 10px;
+        white-space: nowrap;
+    }
+    #notifDropdown {
+        width: min(320px, calc(100vw - 24px)) !important;
+        right: -44px !important;
+    }
+    .patient-portal-body .page-content,
+    .patient-portal-body .page-body {
+        padding: 16px 14px;
+    }
     .patient-hero-card {
         padding: 20px;
     }
     .patient-hero-card h1 {
         font-size: 19px;
+    }
+    .patient-metrics-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+    .patient-metric-card {
+        padding: 14px;
+    }
+    .patient-metric-title {
+        font-size: 11px;
+    }
+    .patient-portal-body .card-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .patient-portal-body .card-body [style*="grid-template-columns: 1fr 1fr"],
+    .patient-portal-body .card-body [style*="grid-template-columns:1fr 1fr"],
+    .patient-portal-body .card-body [style*="grid-template-columns: 1fr 1.5fr"],
+    .patient-portal-body [style*="grid-template-columns: 1fr 1fr"],
+    .patient-portal-body [style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+    .patient-portal-body .table-responsive,
+    .patient-portal-body .data-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-portal-body .user-info {
+        display: none;
+    }
+    .patient-portal-body .user-profile-pill {
+        padding: 4px;
+    }
+    .patient-hero-card {
+        padding: 18px 16px;
+    }
+    .patient-hero-card h1 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 360px) {
+    .patient-metrics-grid-4 {
+        grid-template-columns: 1fr !important;
     }
 }
 

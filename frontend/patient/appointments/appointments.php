@@ -170,7 +170,7 @@ require_once __DIR__ . '/../shared/header.php';
 </div>
 
 <!-- 4 Key Appointment Metric Cards -->
-<div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:24px;">
+<div class="patient-metrics-grid patient-metrics-grid-4">
     <!-- Approved Upcoming Visits -->
     <div class="patient-metric-card" style="display:block; padding:20px 24px;">
         <div class="patient-metric-title">Approved Upcoming</div>
