@@ -7,26 +7,23 @@
       "includeFiles": "**"
     }
   },
-  "headers": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-      ]
-    }
-  ],
-  "rewrites": [
-    { "source": "/", "destination": "/api/index.php" },
-    { "source": "/frontend", "destination": "/api/index.php" },
-    { "source": "/frontend/", "destination": "/api/index.php" },
-    { "source": "/backend/(.*)", "destination": "/api/index.php" },
-    { "source": "/scratch/(.*)", "destination": "/api/index.php" },
-    { "source": "/(.*\\.sql)", "destination": "/api/index.php" },
-    { "source": "/(.*\\.md)", "destination": "/api/index.php" },
-    { "source": "/\\.env(.*)", "destination": "/api/index.php" },
-    { "source": "/(.*\\.php)", "destination": "/api/index.php" }
+      "src": "/(.*)",
+      "headers": {
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
+    },
+    { "src": "^/$", "dest": "/api/index.php" },
+    { "src": "^/frontend/?$", "dest": "/api/index.php" },
+    { "src": "^/backend(/.*)?$", "dest": "/api/index.php" },
+    { "src": "^/scratch(/.*)?$", "dest": "/api/index.php" },
+    { "src": "^/.*\\.(sql|md|env|log|ini)$", "dest": "/api/index.php" },
+    { "src": "^/(.*\\.php)$", "dest": "/api/index.php" },
+    { "handle": "filesystem" }
   ]
 }
