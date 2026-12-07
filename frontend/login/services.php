@@ -104,13 +104,6 @@ function getPublicServiceIcon($name) {
 <!-- Sticky Frosted-Glass Top Navigation Bar -->
 <header class="portal-navbar">
     <div class="portal-navbar-inner">
-        <a href="login.php#home" class="portal-brand">
-            <div class="portal-brand-text">
-                <span class="portal-brand-title"><?= htmlspecialchars($clinicName) ?></span>
-                <span class="portal-brand-sub">Patient Records &amp; Scheduling System</span>
-            </div>
-        </a>
-
         <nav class="portal-nav-links" aria-label="Primary Navigation">
             <a href="login.php#home" class="portal-nav-link">Home</a>
             <a href="services.php" class="portal-nav-link active">Dental Services</a>
