@@ -70,14 +70,15 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
     $schedStmt->execute([$dentistId, $dayOfWeek]);
     $schedule = $schedStmt->fetch();
 
-    // 2. Fetch Existing Booked Appointments on this Date (prevents duplicate slot booking across patients)
+    // 2. Fetch Existing Booked Appointments for this Dentist on this Date
     $bookedStmt = $db->prepare("
         SELECT start_time, end_time, appointment_code, dentist_id 
         FROM appointments 
-        WHERE appointment_date = ? 
+        WHERE dentist_id = ?
+          AND appointment_date = ? 
           AND status NOT IN ('Cancelled', 'Rejected')
     ");
-    $bookedStmt->execute([$date]);
+    $bookedStmt->execute([$dentistId, $date]);
     $bookedAppointments = $bookedStmt->fetchAll(PDO::FETCH_ASSOC);
 
     $scheduleText = "Clinic Hours: 9:00 AM - 5:00 PM";
@@ -235,11 +236,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
         $db->beginTransaction();
         try {
-            // Strict Server-Side Double-Booking & Conflict Validation (locks matching rows)
+            // Strict Server-Side Double-Booking & Conflict Validation for the selected Dentist (locks matching rows)
             $conflictStmt = $db->prepare("
                 SELECT id, appointment_code, start_time, end_time 
                 FROM appointments 
-                WHERE appointment_date = ? 
+                WHERE dentist_id = ?
+                  AND appointment_date = ? 
                   AND status NOT IN ('Cancelled', 'Rejected')
                   AND (
                       start_time = ?
@@ -248,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 LIMIT 1
                 FOR UPDATE
             ");
-            $conflictStmt->execute([$apptDate, $startTime, $endTime, $startTime]);
+            $conflictStmt->execute([$dentistId, $apptDate, $startTime, $endTime, $startTime]);
             $conflict = $conflictStmt->fetch(PDO::FETCH_ASSOC);
 
             if ($conflict) {
