@@ -52,23 +52,27 @@ if (session_status() === PHP_SESSION_NONE) {
                 return $this->pdo;
             }
 
-            public function open($path, $name): bool {
+            #[\ReturnTypeWillChange]
+            public function open($path, $name) {
                 $this->db();
                 return true;
             }
 
-            public function close(): bool {
+            #[\ReturnTypeWillChange]
+            public function close() {
                 return true;
             }
 
-            public function read($id): string {
+            #[\ReturnTypeWillChange]
+            public function read($id) {
                 $stmt = $this->db()->prepare("SELECT data FROM php_sessions WHERE id = ?");
                 $stmt->execute([$id]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 return $row ? (string)$row['data'] : '';
             }
 
-            public function write($id, $data): bool {
+            #[\ReturnTypeWillChange]
+            public function write($id, $data) {
                 $stmt = $this->db()->prepare(
                     "INSERT INTO php_sessions (id, data, timestamp) VALUES (?, ?, ?)
                      ON DUPLICATE KEY UPDATE data = VALUES(data), timestamp = VALUES(timestamp)"
@@ -76,12 +80,14 @@ if (session_status() === PHP_SESSION_NONE) {
                 return $stmt->execute([$id, $data, time()]);
             }
 
-            public function destroy($id): bool {
+            #[\ReturnTypeWillChange]
+            public function destroy($id) {
                 $stmt = $this->db()->prepare("DELETE FROM php_sessions WHERE id = ?");
                 return $stmt->execute([$id]);
             }
 
-            public function gc($max_lifetime): int|false {
+            #[\ReturnTypeWillChange]
+            public function gc($max_lifetime) {
                 $stmt = $this->db()->prepare("DELETE FROM php_sessions WHERE timestamp < ?");
                 $stmt->execute([time() - (int)$max_lifetime]);
                 return $stmt->rowCount();
