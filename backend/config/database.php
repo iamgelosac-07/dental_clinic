@@ -92,6 +92,11 @@ function getDB() {
 
             $tempPdo = new PDO($dsn, $cand['user'], $cand['pass'], $options);
 
+            // Align MySQL/TiDB session timezone with Asia/Manila (+08:00)
+            try {
+                $tempPdo->exec("SET time_zone = '+08:00'");
+            } catch (Exception $ignore) {}
+
             if (!$isRemoteDb) {
                 // Ensure database exists in local MAMP
                 $tempPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbname}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
@@ -400,6 +405,26 @@ function sync_all_clinic_records() {
         // Enforce 60 mins / patient slot duration across all dentist schedules
         try {
             $db->exec("UPDATE dentist_schedules SET slot_duration_minutes = 60 WHERE slot_duration_minutes != 60");
+        } catch (Exception $ignore) {}
+
+        // Auto-cancel expired bookings in real time once their scheduled time slot has passed (Asia/Manila)
+        try {
+            $todayPh = date('Y-m-d');
+            $nowTimePh = date('H:i:s');
+            $cancelExpiredStmt = $db->prepare("
+                UPDATE appointments
+                SET status = 'Cancelled',
+                    cancellation_reason = COALESCE(NULLIF(cancellation_reason, ''), 'Automatically cancelled: scheduled time slot has passed.')
+                WHERE status IN ('Pending', 'Approved', 'Confirmed', 'Rescheduled')
+                  AND (
+                      appointment_date < ?
+                      OR (
+                          appointment_date = ?
+                          AND (CASE WHEN end_time IS NOT NULL AND end_time > start_time THEN end_time ELSE ADDTIME(start_time, '01:00:00') END) <= ?
+                      )
+                  )
+            ");
+            $cancelExpiredStmt->execute([$todayPh, $todayPh, $nowTimePh]);
         } catch (Exception $ignore) {}
 
         // Ensure primary Admin name is Dra. Julie B. Surara and Dentists are Dra. Julie B. Surara & Dra. Jhela Elorde

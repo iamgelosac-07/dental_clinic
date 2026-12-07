@@ -28,6 +28,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
     header('Content-Type: application/json');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
+    sync_all_clinic_records();
     $dentistId = (int)($_GET['dentist_id'] ?? 0);
     $date      = $_GET['date'] ?? '';
 
@@ -176,8 +177,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
             }
         }
 
-        // Check if slot falls in past today
-        $isPast = ($date === date('Y-m-d') && $slotStartTimestamp < $now);
+        // Check if slot falls in past (past date or start time already passed today in Asia/Manila)
+        $isPast = ($date < date('Y-m-d')) || ($date === date('Y-m-d') && $slotStartTimestamp <= $now);
 
         $available = (!$isBreak && !$isBooked && !$isPast);
         $reason = $isBreak ? $breakName : ($isBooked ? 'Already Booked' : ($isPast ? 'Past Slot' : 'Available'));
@@ -203,6 +204,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
 // POST: Process Appointment Request
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
+    sync_all_clinic_records();
 
     $dentistId   = (int)($_POST['dentist_id'] ?? 0);
     $serviceType = trim($_POST['service_type'] ?? '');
@@ -228,6 +230,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $endTime = date('H:i:s', strtotime($endTime));
         }
 
+        if (strtotime($apptDate . ' ' . $startTime) <= time()) {
+            set_flash('error', 'Cannot book a time slot that has already passed. Please select an upcoming time slot.');
+        } else {
         $db->beginTransaction();
         try {
             // Strict Server-Side Double-Booking & Conflict Validation (locks matching rows)
@@ -309,6 +314,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->rollBack();
             }
             set_flash('error', 'Appointment request failed: ' . $e->getMessage());
+        }
         }
     }
 }
@@ -643,7 +649,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (submitBtn) submitBtn.disabled = false;
                         loadAvailableSlots();
                         var label = matchingSlot ? matchingSlot.label : startTime;
-                        showSlotAlert('Cannot proceed: The time slot ' + label + ' was already booked by another patient. Please select a different available time slot.');
+                        var msg = (matchingSlot && matchingSlot.reason === 'Past Slot')
+                            ? 'Cannot proceed: The time slot ' + label + ' has already passed. Please select an upcoming available time slot.'
+                            : 'Cannot proceed: The time slot ' + label + ' is no longer available. Please select a different available time slot.';
+                        showSlotAlert(msg);
                         return;
                     }
 
@@ -656,6 +665,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
         });
     }
+
+    // Real-time slot refresh every 30s so expired slots lock automatically while page stays open
+    setInterval(function() {
+        var dentistId = document.getElementById('selectDentist') ? document.getElementById('selectDentist').value : '';
+        var date = document.getElementById('inputApptDate') ? document.getElementById('inputApptDate').value : '';
+        if (dentistId && date) {
+            loadAvailableSlots();
+        }
+    }, 30000);
 });
 </script>
 
