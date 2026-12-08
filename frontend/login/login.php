@@ -307,7 +307,7 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
                     <input type="checkbox" name="remember_me" value="1" <?= isset($_COOKIE['remember_user']) ? 'checked' : '' ?>>
                     <span>Remember Me</span>
                 </label>
-                <a href="#" onclick="openForgotPasswordDialog(); return false;">Forgot Password?</a>
+                <a href="forgot_password.php">Forgot Password?</a>
             </div>
 
             <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
@@ -339,12 +339,6 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
         </form>
     </div>
 </div>
-
-<script>
-function openForgotPasswordDialog() {
-    alert("Password Recovery Notice:\n\nFor patient and staff account security, please contact our Front Desk Receptionist or Clinic Administrator at <?= addslashes($contactEmail) ?> or <?= addslashes($contactPhone) ?> to verify your identity and reset your password.");
-}
-</script>
 
 <!-- Module-Specific Script -->
 <script src="login.js?v=18"></script>

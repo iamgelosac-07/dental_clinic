@@ -51,8 +51,8 @@ if (!function_exists('smtp_send_cmd')) {
     }
 }
 
-if (!function_exists('send_google_login_code_email')) {
-    function send_google_login_code_email($toEmail, $toName, $code) {
+if (!function_exists('send_verification_code_email')) {
+    function send_verification_code_email($toEmail, $toName, $code, $subjectPrefix = 'D.O.C Clinic Verification Code', $heading = 'D.O.C Clinic Sign-In Verification', $introText = 'use the 6-digit verification code below to finish signing in with your Google account:') {
         load_env_for_mailer();
 
         $smtpHost     = trim(getenv('SMTP_HOST') ?: 'smtp.gmail.com');
@@ -69,20 +69,20 @@ if (!function_exists('send_google_login_code_email')) {
             ];
         }
 
-        $safeName = trim((string)$toName) !== '' ? trim((string)$toName) : 'Patient';
-        $subject  = "D.O.C Clinic Verification Code: {$code}";
+        $safeName = trim((string)$toName) !== '' ? trim((string)$toName) : 'User';
+        $subject  = "{$subjectPrefix}: {$code}";
         $htmlBody = "
             <div style=\"font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #f8fafc; border-radius: 14px;\">
                 <div style=\"background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;\">
-                    <h2 style=\"margin: 0 0 8px; color: #1e1b4b; font-size: 20px;\">D.O.C Clinic Sign-In Verification</h2>
+                    <h2 style=\"margin: 0 0 8px; color: #1e1b4b; font-size: 20px;\">" . htmlspecialchars($heading, ENT_QUOTES, 'UTF-8') . "</h2>
                     <p style=\"margin: 0 0 18px; color: #475569; font-size: 14px; line-height: 1.5;\">
-                        Hi " . htmlspecialchars($safeName, ENT_QUOTES, 'UTF-8') . ", use the 6-digit verification code below to finish signing in with your Google account:
+                        Hi " . htmlspecialchars($safeName, ENT_QUOTES, 'UTF-8') . ", " . htmlspecialchars($introText, ENT_QUOTES, 'UTF-8') . "
                     </p>
                     <div style=\"background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 18px;\">
                         <span style=\"font-size: 30px; font-weight: 800; letter-spacing: 8px; color: #6d28d9; font-family: monospace;\">{$code}</span>
                     </div>
                     <p style=\"margin: 0 0 8px; color: #64748b; font-size: 12px;\">
-                        This code expires in <strong>10 minutes</strong>. If you did not try to sign in, you can safely ignore this email.
+                        This code expires in <strong>10 minutes</strong>. If you did not request this, you can safely ignore this email.
                     </p>
                 </div>
             </div>
@@ -143,8 +143,34 @@ if (!function_exists('send_google_login_code_email')) {
 
             return ['sent' => true];
         } catch (Exception $e) {
-            error_log("Google 2FA email send failure: " . $e->getMessage());
+            error_log("Verification email send failure: " . $e->getMessage());
             return ['sent' => false, 'error' => $e->getMessage()];
         }
+    }
+}
+
+if (!function_exists('send_google_login_code_email')) {
+    function send_google_login_code_email($toEmail, $toName, $code) {
+        return send_verification_code_email(
+            $toEmail,
+            $toName,
+            $code,
+            'D.O.C Clinic Verification Code',
+            'D.O.C Clinic Sign-In Verification',
+            'use the 6-digit verification code below to finish signing in with your Google account:'
+        );
+    }
+}
+
+if (!function_exists('send_password_reset_code_email')) {
+    function send_password_reset_code_email($toEmail, $toName, $code) {
+        return send_verification_code_email(
+            $toEmail,
+            $toName,
+            $code,
+            'D.O.C Clinic Password Reset Code',
+            'Reset Your D.O.C Clinic Password',
+            'use the 6-digit verification code below to verify your identity and set a new password:'
+        );
     }
 }
