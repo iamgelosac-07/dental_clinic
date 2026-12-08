@@ -162,12 +162,12 @@ require_once __DIR__ . '/../shared/header.php';
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label" style="font-weight:700;">Mobile / Contact Number *</label>
+                <label class="form-label" style="font-weight:700;">Mobile / Contact Number <span style="color:#ef4444;">*</span></label>
                 <input type="tel" name="contact_number" class="form-control" value="<?= htmlspecialchars($patient['contact_number'] ?? $user['contact_number']) ?>" required style="font-size:13px;">
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label" style="font-weight:700;">Residential Address *</label>
+                <label class="form-label" style="font-weight:700;">Residential Address <span style="color:#ef4444;">*</span></label>
                 <input type="text" name="address" class="form-control" value="<?= htmlspecialchars($patient['address'] ?? '') ?>" required style="font-size:13px;">
             </div>
 
@@ -178,7 +178,7 @@ require_once __DIR__ . '/../shared/header.php';
                 </div>
                 <div class="form-group">
                     <label class="form-label">Emergency Contact Phone</label>
-                    <input type="text" name="emergency_contact_number" class="form-control" value="<?= htmlspecialchars($patient['emergency_contact_number'] ?? '') ?>" placeholder="09xxxxxxxxx" style="font-size:13px;">
+                    <input type="text" name="emergency_contact_number" class="form-control" value="<?= htmlspecialchars($patient['emergency_contact_number'] ?? '') ?>" placeholder="09XXXXXXXXX" style="font-size:13px;">
                 </div>
             </div>
 
@@ -212,18 +212,18 @@ require_once __DIR__ . '/../shared/header.php';
 
                 <?php if (!empty($user['password_hash'])): ?>
                     <div class="form-group" style="margin-bottom:14px;">
-                        <label class="form-label" style="font-weight:700;">Current Password *</label>
+                        <label class="form-label" style="font-weight:700;">Current Password <span style="color:#ef4444;">*</span></label>
                         <input type="password" name="current_password" class="form-control" required style="font-size:13px;" placeholder="••••••••">
                     </div>
                 <?php endif; ?>
 
                 <div class="form-group" style="margin-bottom:14px;">
-                    <label class="form-label" style="font-weight:700;">New Password * (Min. 6 chars)</label>
+                    <label class="form-label" style="font-weight:700;">New Password <span style="color:#ef4444;">*</span> (Min. 6 chars)</label>
                     <input type="password" name="new_password" class="form-control" required minlength="6" style="font-size:13px;" placeholder="Min. 6 characters">
                 </div>
 
                 <div class="form-group" style="margin-bottom:16px;">
-                    <label class="form-label" style="font-weight:700;">Confirm New Password *</label>
+                    <label class="form-label" style="font-weight:700;">Confirm New Password <span style="color:#ef4444;">*</span></label>
                     <input type="password" name="confirm_password" class="form-control" required minlength="6" style="font-size:13px;" placeholder="Re-type new password">
                 </div>
 
