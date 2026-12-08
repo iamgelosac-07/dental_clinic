@@ -20,19 +20,21 @@ $errorMessage = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
-    $firstName     = trim($_POST['first_name'] ?? '');
-    $middleName    = trim($_POST['middle_name'] ?? '');
-    $lastName      = trim($_POST['last_name'] ?? '');
-    $contactNumber = trim($_POST['contact_number'] ?? '');
+    $firstName     = mb_substr(trim($_POST['first_name'] ?? ''), 0, 20);
+    $middleName    = mb_substr(trim($_POST['middle_name'] ?? ''), 0, 20);
+    $lastName      = mb_substr(trim($_POST['last_name'] ?? ''), 0, 20);
+    $contactNumber = preg_replace('/\D+/', '', trim($_POST['contact_number'] ?? ''));
     $dob           = $_POST['date_of_birth'] ?? '';
     $gender        = $_POST['gender'] ?? '';
-    $address       = trim($_POST['address'] ?? '');
+    $address       = mb_substr(trim($_POST['address'] ?? ''), 0, 75);
     $agreeTerms    = isset($_POST['agree_terms']);
 
     $fullName = trim($firstName . ($middleName !== '' ? ' ' . $middleName : '') . ' ' . $lastName);
 
     if (empty($firstName) || empty($lastName) || empty($contactNumber) || empty($dob) || !in_array($gender, ['Male', 'Female', 'Other'], true) || empty($address)) {
         $errorMessage = 'Please complete all required clinic profile fields (including First Name, Last Name, and Sex / Gender).';
+    } elseif (strlen($contactNumber) !== 11) {
+        $errorMessage = 'Contact / Mobile Number must be exactly 11 digits (numbers only).';
     } elseif (!$agreeTerms) {
         $errorMessage = 'You must agree to the clinic Privacy Notice and Terms of Service.';
     } else {
@@ -186,23 +188,23 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
         <div class="onboarding-name-grid">
             <div class="form-group">
                 <label class="form-label">First Name *</label>
-                <input type="text" name="first_name" class="form-control" placeholder="First Name" required value="<?= htmlspecialchars($_POST['first_name'] ?? ($googleProfile['first_name'] ?? '')) ?>">
+                <input type="text" name="first_name" class="form-control" maxlength="20" placeholder="First Name" required value="<?= htmlspecialchars(mb_substr($_POST['first_name'] ?? ($googleProfile['first_name'] ?? ''), 0, 20)) ?>">
             </div>
 
             <div class="form-group">
                 <label class="form-label">Middle Name</label>
-                <input type="text" name="middle_name" class="form-control" placeholder="Optional" value="<?= htmlspecialchars($_POST['middle_name'] ?? '') ?>">
+                <input type="text" name="middle_name" class="form-control" maxlength="20" placeholder="Optional" value="<?= htmlspecialchars(mb_substr($_POST['middle_name'] ?? '', 0, 20)) ?>">
             </div>
 
             <div class="form-group">
                 <label class="form-label">Last Name *</label>
-                <input type="text" name="last_name" class="form-control" placeholder="Last Name" required value="<?= htmlspecialchars($_POST['last_name'] ?? ($googleProfile['last_name'] ?? '')) ?>">
+                <input type="text" name="last_name" class="form-control" maxlength="20" placeholder="Last Name" required value="<?= htmlspecialchars(mb_substr($_POST['last_name'] ?? ($googleProfile['last_name'] ?? ''), 0, 20)) ?>">
             </div>
         </div>
 
         <div class="form-group">
             <label class="form-label">Contact / Mobile Number *</label>
-            <input type="tel" name="contact_number" class="form-control" placeholder="09171234567" required value="<?= htmlspecialchars($_POST['contact_number'] ?? '') ?>">
+            <input type="tel" name="contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" placeholder="09171234567 (11 digits)" required value="<?= htmlspecialchars($_POST['contact_number'] ?? '') ?>">
         </div>
 
         <div class="onboarding-meta-grid">
@@ -224,7 +226,7 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
 
         <div class="form-group">
             <label class="form-label">Residential Address *</label>
-            <textarea name="address" class="form-control" rows="2" placeholder="Street, Barangay, City, Province" required><?= htmlspecialchars($_POST['address'] ?? '') ?></textarea>
+            <textarea name="address" class="form-control" rows="2" maxlength="75" placeholder="Street, Barangay, City, Province (Max 75 chars)" required><?= htmlspecialchars(mb_substr($_POST['address'] ?? '', 0, 75)) ?></textarea>
         </div>
 
         <div class="form-group" style="margin-top:14px; background:#faf8ff; border:1px solid #ede9fe; border-radius:10px; padding:12px 14px;">
