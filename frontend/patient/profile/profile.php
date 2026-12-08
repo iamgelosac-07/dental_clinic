@@ -17,13 +17,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Action A: Update Profile Information
     if ($action === 'update_profile') {
-        $contactNumber  = mb_substr(trim($_POST['contact_number'] ?? ''), 0, 50);
+        $contactNumber  = preg_replace('/\D+/', '', trim($_POST['contact_number'] ?? ''));
         $address        = mb_substr(trim($_POST['address'] ?? ''), 0, 50);
         $emergencyName  = mb_substr(trim($_POST['emergency_contact_name'] ?? ''), 0, 50);
-        $emergencyPhone = mb_substr(trim($_POST['emergency_contact_number'] ?? ''), 0, 50);
+        $emergencyPhone = preg_replace('/\D+/', '', trim($_POST['emergency_contact_number'] ?? ''));
 
         if (empty($contactNumber) || empty($address)) {
             set_flash('error', 'Contact number and address are required.');
+        } elseif (strlen($contactNumber) !== 11) {
+            set_flash('error', 'Mobile / Contact Number must be exactly 11 digits.');
+        } elseif ($emergencyPhone !== '' && strlen($emergencyPhone) !== 11) {
+            set_flash('error', 'Emergency Contact Phone must be exactly 11 digits.');
         } else {
             $db->beginTransaction();
             try {
@@ -163,7 +167,7 @@ require_once __DIR__ . '/../shared/header.php';
 
             <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label" style="font-weight:700;">Mobile / Contact Number <span style="color:#ef4444;">*</span></label>
-                <input type="tel" name="contact_number" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['contact_number'] ?? $user['contact_number']) ?>" required style="font-size:13px;">
+                <input type="tel" name="contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" value="<?= htmlspecialchars(substr(preg_replace('/\D+/', '', $patient['contact_number'] ?? $user['contact_number']), 0, 11)) ?>" required style="font-size:13px;">
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
@@ -178,7 +182,7 @@ require_once __DIR__ . '/../shared/header.php';
                 </div>
                 <div class="form-group">
                     <label class="form-label">Emergency Contact Phone</label>
-                    <input type="text" name="emergency_contact_number" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['emergency_contact_number'] ?? '') ?>" placeholder="09XXXXXXXXX" style="font-size:13px;">
+                    <input type="tel" name="emergency_contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" value="<?= htmlspecialchars(substr(preg_replace('/\D+/', '', $patient['emergency_contact_number'] ?? ''), 0, 11)) ?>" placeholder="09XXXXXXXXX" style="font-size:13px;">
                 </div>
             </div>
 
