@@ -48,7 +48,7 @@ if (!empty($_SESSION['show_patient_terms_on_login'])) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= $baseUrl ?>shared/shared.css?v=20">
-    <link rel="stylesheet" href="<?= $baseUrl ?>patient/shared/patient.css?v=21">
+    <link rel="stylesheet" href="<?= $baseUrl ?>patient/shared/patient.css?v=22">
 </head>
 <body class="patient-portal-body">
 

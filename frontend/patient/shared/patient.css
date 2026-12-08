@@ -320,19 +320,23 @@ body.sidebar-collapsed .main-content {
         gap: 8px;
         flex-shrink: 0;
     }
+    .patient-portal-body .admin-profile-pill,
     .patient-portal-body .user-profile-pill {
         padding: 4px 10px 4px 6px;
         gap: 8px;
     }
+    .patient-portal-body .profile-info,
     .patient-portal-body .user-info {
         max-width: 115px;
     }
+    .patient-portal-body .profile-name,
     .patient-portal-body .user-name {
         font-size: 12px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
+    .patient-portal-body .profile-role,
     .patient-portal-body .user-role {
         font-size: 10px;
         white-space: nowrap;
@@ -388,9 +392,11 @@ body.sidebar-collapsed .main-content {
 }
 
 @media (max-width: 576px) {
+    .patient-portal-body .top-header .admin-profile-pill .profile-info,
     .patient-portal-body .top-header .user-profile-pill .user-info {
         display: none !important;
     }
+    .patient-portal-body .top-header .admin-profile-pill,
     .patient-portal-body .top-header .user-profile-pill {
         padding: 4px !important;
     }

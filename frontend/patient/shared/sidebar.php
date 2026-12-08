@@ -13,7 +13,6 @@ $navItems = [
     'notifications' => ['label' => 'Notifications',         'icon' => 'notifications',   'url' => $baseUrl . 'patient/notifications/notifications.php', 'badge' => $unreadBadge],
     'records'       => ['label' => 'Dental History',        'icon' => 'clinical_notes',  'url' => $baseUrl . 'patient/records/records.php'],
     'billing'       => ['label' => 'My Invoices',           'icon' => 'receipt_long',    'url' => $baseUrl . 'patient/billing/billing.php'],
-    'profile'       => ['label' => 'My Profile',            'icon' => 'account_circle', 'url' => $baseUrl . 'patient/profile/profile.php'],
 ];
 ?>
 <aside class="sidebar" id="appSidebar">
