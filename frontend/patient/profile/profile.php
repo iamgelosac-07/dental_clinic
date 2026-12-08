@@ -17,10 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Action A: Update Profile Information
     if ($action === 'update_profile') {
-        $contactNumber  = trim($_POST['contact_number'] ?? '');
-        $address        = trim($_POST['address'] ?? '');
-        $emergencyName  = trim($_POST['emergency_contact_name'] ?? '');
-        $emergencyPhone = trim($_POST['emergency_contact_number'] ?? '');
+        $contactNumber  = mb_substr(trim($_POST['contact_number'] ?? ''), 0, 50);
+        $address        = mb_substr(trim($_POST['address'] ?? ''), 0, 50);
+        $emergencyName  = mb_substr(trim($_POST['emergency_contact_name'] ?? ''), 0, 50);
+        $emergencyPhone = mb_substr(trim($_POST['emergency_contact_number'] ?? ''), 0, 50);
 
         if (empty($contactNumber) || empty($address)) {
             set_flash('error', 'Contact number and address are required.');
@@ -59,8 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('error', 'Please fill in all password fields.');
         } elseif ($newPassword !== $confirmPassword) {
             set_flash('error', 'New password and confirmation password do not match.');
-        } elseif (strlen($newPassword) < 6) {
-            set_flash('error', 'New password must be at least 6 characters in length.');
+        } elseif (strlen($newPassword) < 6 || strlen($newPassword) > 50) {
+            set_flash('error', 'New password must be between 6 and 50 characters in length.');
         } else {
             $userStmt = $db->prepare("SELECT password_hash, auth_provider FROM users WHERE id = ?");
             $userStmt->execute([$userId]);
@@ -163,22 +163,22 @@ require_once __DIR__ . '/../shared/header.php';
 
             <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label" style="font-weight:700;">Mobile / Contact Number <span style="color:#ef4444;">*</span></label>
-                <input type="tel" name="contact_number" class="form-control" value="<?= htmlspecialchars($patient['contact_number'] ?? $user['contact_number']) ?>" required style="font-size:13px;">
+                <input type="tel" name="contact_number" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['contact_number'] ?? $user['contact_number']) ?>" required style="font-size:13px;">
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label" style="font-weight:700;">Residential Address <span style="color:#ef4444;">*</span></label>
-                <input type="text" name="address" class="form-control" value="<?= htmlspecialchars($patient['address'] ?? '') ?>" required style="font-size:13px;">
+                <input type="text" name="address" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['address'] ?? '') ?>" required style="font-size:13px;">
             </div>
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px;">
                 <div class="form-group">
                     <label class="form-label">Emergency Contact Name</label>
-                    <input type="text" name="emergency_contact_name" class="form-control" value="<?= htmlspecialchars($patient['emergency_contact_name'] ?? '') ?>" placeholder="e.g. Spouse / Parent" style="font-size:13px;">
+                    <input type="text" name="emergency_contact_name" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['emergency_contact_name'] ?? '') ?>" placeholder="e.g. Spouse / Parent" style="font-size:13px;">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Emergency Contact Phone</label>
-                    <input type="text" name="emergency_contact_number" class="form-control" value="<?= htmlspecialchars($patient['emergency_contact_number'] ?? '') ?>" placeholder="09XXXXXXXXX" style="font-size:13px;">
+                    <input type="text" name="emergency_contact_number" class="form-control" maxlength="50" value="<?= htmlspecialchars($patient['emergency_contact_number'] ?? '') ?>" placeholder="09XXXXXXXXX" style="font-size:13px;">
                 </div>
             </div>
 
@@ -213,18 +213,18 @@ require_once __DIR__ . '/../shared/header.php';
                 <?php if (!empty($user['password_hash'])): ?>
                     <div class="form-group" style="margin-bottom:14px;">
                         <label class="form-label" style="font-weight:700;">Current Password <span style="color:#ef4444;">*</span></label>
-                        <input type="password" name="current_password" class="form-control" required style="font-size:13px;" placeholder="••••••••">
+                        <input type="password" name="current_password" class="form-control" maxlength="50" required style="font-size:13px;" placeholder="••••••••">
                     </div>
                 <?php endif; ?>
 
                 <div class="form-group" style="margin-bottom:14px;">
                     <label class="form-label" style="font-weight:700;">New Password <span style="color:#ef4444;">*</span> (Min. 6 chars)</label>
-                    <input type="password" name="new_password" class="form-control" required minlength="6" style="font-size:13px;" placeholder="Min. 6 characters">
+                    <input type="password" name="new_password" class="form-control" required minlength="6" maxlength="50" style="font-size:13px;" placeholder="Min. 6 characters">
                 </div>
 
                 <div class="form-group" style="margin-bottom:16px;">
                     <label class="form-label" style="font-weight:700;">Confirm New Password <span style="color:#ef4444;">*</span></label>
-                    <input type="password" name="confirm_password" class="form-control" required minlength="6" style="font-size:13px;" placeholder="Re-type new password">
+                    <input type="password" name="confirm_password" class="form-control" required minlength="6" maxlength="50" style="font-size:13px;" placeholder="Re-type new password">
                 </div>
 
                 <div style="display:flex; justify-content:flex-end;">
