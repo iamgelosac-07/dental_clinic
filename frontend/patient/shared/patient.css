@@ -387,12 +387,12 @@ body.sidebar-collapsed .main-content {
     }
 }
 
-@media (max-width: 480px) {
-    .patient-portal-body .user-info {
-        display: none;
+@media (max-width: 576px) {
+    .patient-portal-body .top-header .user-profile-pill .user-info {
+        display: none !important;
     }
-    .patient-portal-body .user-profile-pill {
-        padding: 4px;
+    .patient-portal-body .top-header .user-profile-pill {
+        padding: 4px !important;
     }
     .patient-hero-card {
         padding: 18px 16px;

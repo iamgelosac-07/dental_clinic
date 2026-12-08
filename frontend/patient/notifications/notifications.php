@@ -103,7 +103,7 @@ require_once __DIR__ . '/../shared/header.php';
 <!-- In-App Notifications Feed -->
 <div>
     <!-- Filter Tabs -->
-    <div style="display:flex; gap:10px; margin-bottom:16px; border-bottom:1px solid #ede9fe; padding-bottom:8px;">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; border-bottom:1px solid #ede9fe; padding-bottom:10px;">
         <a href="notifications.php?filter=all" class="btn btn-sm <?= ($filter === 'all') ? 'btn-primary' : 'btn-outline' ?>" style="border-radius:20px; font-size:12px;">
             All (<?= $totalNotifs ?>)
         </a>
@@ -153,11 +153,11 @@ require_once __DIR__ . '/../shared/header.php';
                                 $iconBg = '#f5f3ff';
                             }
                         ?>
-                            <div style="padding:16px; border-radius:12px; border:1px solid <?= $isUnread ? '#c4b5fd' : '#ede9fe' ?>; background:<?= $isUnread ? '#faf5ff' : '#ffffff' ?>; display:flex; gap:14px; align-items:flex-start;">
+                            <div class="notif-feed-item" style="padding:16px; border-radius:12px; border:1px solid <?= $isUnread ? '#c4b5fd' : '#ede9fe' ?>; background:<?= $isUnread ? '#faf5ff' : '#ffffff' ?>; display:flex; gap:12px; align-items:flex-start; max-width:100%; box-sizing:border-box;">
                                 <div style="width:40px; height:40px; border-radius:10px; background:<?= $iconBg ?>; color:<?= $iconColor ?>; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                                     <span class="material-symbols-outlined" style="font-size:22px;"><?= $icon ?></span>
                                 </div>
-                                <div style="flex:1;">
+                                <div style="flex:1; min-width:0;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:8px;">
                                         <div style="display:flex; align-items:center; gap:8px;">
                                             <span style="font-size:14px; font-weight:800; color:#1e1b4b;">
@@ -174,30 +174,30 @@ require_once __DIR__ . '/../shared/header.php';
                                         </span>
                                     </div>
 
-                                    <p style="font-size:13px; color:#334155; margin:0 0 8px; line-height:1.5;">
+                                    <p style="font-size:13px; color:#334155; margin:0 0 10px; line-height:1.5; overflow-wrap:anywhere; word-break:break-word;">
                                         <?= htmlspecialchars($n['message']) ?>
                                     </p>
 
-                                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b;">
+                                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; font-size:11px; color:#64748b;">
                                         <div>
                                             <?php if (!empty($n['appointment_code'])): ?>
-                                                <span>Appointment Code: <strong style="font-family:monospace; color:#7c3aed;"><?= htmlspecialchars($n['appointment_code']) ?></strong></span>
+                                                <span style="white-space:nowrap;">Appointment Code: <strong style="font-family:monospace; color:#7c3aed;"><?= htmlspecialchars($n['appointment_code']) ?></strong></span>
                                             <?php endif; ?>
                                         </div>
 
-                                        <div style="display:flex; align-items:center; gap:8px;">
+                                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
                                             <?php if ($isUnread): ?>
                                                 <form action="notifications.php" method="POST" style="margin:0;">
                                                     <?= csrf_field() ?>
                                                     <input type="hidden" name="action" value="mark_read">
                                                     <input type="hidden" name="notification_id" value="<?= $n['id'] ?>">
-                                                    <button type="submit" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:10px;">
+                                                    <button type="submit" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:11px; white-space:nowrap;">
                                                         Mark as Read
                                                     </button>
                                                 </form>
                                             <?php endif; ?>
                                             <?php if (!empty($n['appointment_id'])): ?>
-                                                <a href="../appointments/appointments.php" style="color:#7c3aed; font-weight:600; text-decoration:none;">
+                                                <a href="../appointments/appointments.php" style="color:#7c3aed; font-weight:600; text-decoration:none; white-space:nowrap;">
                                                     View Appointment &rarr;
                                                 </a>
                                             <?php endif; ?>
