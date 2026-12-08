@@ -335,6 +335,21 @@ $activeNav = 'request';
 require_once __DIR__ . '/../shared/header.php';
 ?>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+    color: #cbd5e1 !important;
+    background: #f8fafc !important;
+    text-decoration: line-through;
+    cursor: not-allowed !important;
+}
+.flatpickr-day.selected {
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+}
+</style>
+
 <div style="max-width: 900px; margin: 0 auto;">
     <!-- Page Header -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
@@ -414,7 +429,7 @@ require_once __DIR__ . '/../shared/header.php';
                         <label for="inputDate" class="form-label" style="font-weight:700;">
                             Preferred Appointment Date <span style="color:#ef4444;">*</span>
                         </label>
-                        <input type="date" 
+                        <input type="text" 
                                name="appointment_date" 
                                id="inputDate" 
                                class="form-control" 
@@ -610,6 +625,25 @@ function selectSlot(btn, start, end) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    var dateInput = document.getElementById('inputDate');
+    if (dateInput && typeof flatpickr === 'function') {
+        flatpickr(dateInput, {
+            dateFormat: 'Y-m-d',
+            altInput: true,
+            altFormat: 'M d, Y',
+            minDate: 'today',
+            disableMobile: true,
+            disable: [
+                function(date) {
+                    return date.getDay() === 1;
+                }
+            ],
+            onChange: function() {
+                loadAvailableSlots();
+            }
+        });
+    }
+
     if (document.getElementById('selectDentist').value && document.getElementById('inputDate').value) {
         loadAvailableSlots();
     }
@@ -671,12 +705,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // Real-time slot refresh every 30s so expired slots lock automatically while page stays open
     setInterval(function() {
         var dentistId = document.getElementById('selectDentist') ? document.getElementById('selectDentist').value : '';
-        var date = document.getElementById('inputApptDate') ? document.getElementById('inputApptDate').value : '';
+        var date = document.getElementById('inputDate') ? document.getElementById('inputDate').value : '';
         if (dentistId && date) {
             loadAvailableSlots();
         }
     }, 30000);
 });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <?php require_once __DIR__ . '/../shared/footer.php'; ?>

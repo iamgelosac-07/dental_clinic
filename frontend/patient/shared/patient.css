@@ -338,8 +338,15 @@ body.sidebar-collapsed .main-content {
         white-space: nowrap;
     }
     #notifDropdown {
-        width: min(320px, calc(100vw - 24px)) !important;
-        right: -44px !important;
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        top: 64px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+    .flatpickr-calendar {
+        max-width: calc(100vw - 24px) !important;
     }
     .patient-portal-body .page-content,
     .patient-portal-body .page-body {
