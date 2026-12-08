@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../../backend/config/session.php';
 require_once __DIR__ . '/../../backend/config/database.php';
 require_once __DIR__ . '/../../backend/config/google.php';
+require_once __DIR__ . '/../../backend/config/mailer.php';
 
 $baseUrl = get_base_url();
 
@@ -83,20 +84,26 @@ try {
         $ptStmt->execute([$existingUser['id'], $existingUser['email']]);
         $pt = $ptStmt->fetch();
 
-        // Regenerate session and log in patient
-        session_regenerate_id(true);
-        $_SESSION['user_id']    = $existingUser['id'];
-        $_SESSION['username']   = $existingUser['username'];
-        $_SESSION['full_name']  = $existingUser['full_name'];
-        $_SESSION['email']      = $existingUser['email'];
-        $_SESSION['role']       = 'Patient';
-        $_SESSION['patient_id'] = $pt ? (int)$pt['id'] : null;
-        $_SESSION['status']     = $existingUser['status'];
-        $_SESSION['show_patient_terms_on_login'] = true;
+        $code = sprintf('%06d', random_int(0, 999999));
+        $mailRes = send_google_login_code_email($existingUser['email'], $existingUser['full_name'], $code);
 
-        log_activity('GOOGLE_LOGIN', 'users', $existingUser['id'], "Patient '{$existingUser['username']}' logged in via Google OAuth");
-        set_flash('success', "Welcome back, {$existingUser['full_name']}!");
-        header("Location: ../patient/appointments/appointments.php");
+        session_regenerate_id(true);
+        $_SESSION['google_2fa_pending'] = [
+            'flow'         => 'existing_user',
+            'user_id'      => (int)$existingUser['id'],
+            'username'     => $existingUser['username'],
+            'full_name'    => $existingUser['full_name'],
+            'email'        => $existingUser['email'],
+            'patient_id'   => $pt ? (int)$pt['id'] : null,
+            'status'       => $existingUser['status'],
+            'code_hash'    => password_hash($code, PASSWORD_DEFAULT),
+            'expires_at'   => time() + 600,
+            'attempts'     => 0,
+            'last_sent_at' => time(),
+            'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
+        ];
+
+        header("Location: google_verify.php");
         exit;
     }
 
@@ -119,48 +126,59 @@ try {
             exit;
         }
 
-        // Link existing Patient account to Google identity
-        $db->prepare("
-            UPDATE users 
-            SET google_id = ?, auth_provider = 'google', email_verified_at = IFNULL(email_verified_at, NOW())
-            WHERE id = ?
-        ")->execute([$googleSub, $userByEmail['id']]);
-
-        // Link patient profile if not already linked
         $ptStmt = $db->prepare("SELECT id, user_id FROM patients WHERE email = ? OR user_id = ? LIMIT 1");
         $ptStmt->execute([$email, $userByEmail['id']]);
         $pt = $ptStmt->fetch();
-        if ($pt && empty($pt['user_id'])) {
-            $db->prepare("UPDATE patients SET user_id = ? WHERE id = ?")->execute([$userByEmail['id'], $pt['id']]);
-        }
+
+        $code = sprintf('%06d', random_int(0, 999999));
+        $mailRes = send_google_login_code_email($userByEmail['email'], $userByEmail['full_name'], $code);
 
         session_regenerate_id(true);
-        $_SESSION['user_id']    = $userByEmail['id'];
-        $_SESSION['username']   = $userByEmail['username'];
-        $_SESSION['full_name']  = $userByEmail['full_name'];
-        $_SESSION['email']      = $userByEmail['email'];
-        $_SESSION['role']       = 'Patient';
-        $_SESSION['patient_id'] = $pt ? (int)$pt['id'] : null;
-        $_SESSION['status']     = $userByEmail['status'];
-        $_SESSION['show_patient_terms_on_login'] = true;
+        $_SESSION['google_2fa_pending'] = [
+            'flow'         => 'link_email',
+            'google_sub'   => $googleSub,
+            'user_id'      => (int)$userByEmail['id'],
+            'username'     => $userByEmail['username'],
+            'full_name'    => $userByEmail['full_name'],
+            'email'        => $userByEmail['email'],
+            'patient_id'   => $pt ? (int)$pt['id'] : null,
+            'status'       => $userByEmail['status'],
+            'code_hash'    => password_hash($code, PASSWORD_DEFAULT),
+            'expires_at'   => time() + 600,
+            'attempts'     => 0,
+            'last_sent_at' => time(),
+            'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
+        ];
 
-        log_activity('GOOGLE_ACCOUNT_LINK', 'users', $userByEmail['id'], "Linked existing patient account with Google identity (sub: {$googleSub})");
-        set_flash('success', "Google account successfully linked! Welcome back, {$userByEmail['full_name']}.");
-        header("Location: ../patient/appointments/appointments.php");
+        header("Location: google_verify.php");
         exit;
     }
 
-    // 8. Brand new patient: Store verified Google profile and prompt onboarding
-    // to collect required clinic demographic fields (contact number, DOB, gender, address)
-    $_SESSION['google_pending_profile'] = [
-        'sub'        => $googleSub,
-        'email'      => $email,
-        'full_name'  => $fullName ?: ($firstName . ' ' . $lastName),
-        'first_name' => $firstName ?: $fullName,
-        'last_name'  => $lastName ?: 'Patient',
+    // 8. Brand new patient: verify real-time code sent to Gmail before onboarding
+    $displayName = $fullName ?: trim($firstName . ' ' . $lastName);
+    $code = sprintf('%06d', random_int(0, 999999));
+    $mailRes = send_google_login_code_email($email, $displayName, $code);
+
+    session_regenerate_id(true);
+    $_SESSION['google_2fa_pending'] = [
+        'flow'         => 'onboarding',
+        'email'        => $email,
+        'full_name'    => $displayName,
+        'profile'      => [
+            'sub'        => $googleSub,
+            'email'      => $email,
+            'full_name'  => $displayName,
+            'first_name' => $firstName ?: $fullName,
+            'last_name'  => $lastName ?: 'Patient',
+        ],
+        'code_hash'    => password_hash($code, PASSWORD_DEFAULT),
+        'expires_at'   => time() + 600,
+        'attempts'     => 0,
+        'last_sent_at' => time(),
+        'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
     ];
 
-    header("Location: google_onboarding.php");
+    header("Location: google_verify.php");
     exit;
 
 } catch (Exception $e) {
