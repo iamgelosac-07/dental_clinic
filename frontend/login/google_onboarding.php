@@ -20,14 +20,19 @@ $errorMessage = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    $firstName     = trim($_POST['first_name'] ?? '');
+    $middleName    = trim($_POST['middle_name'] ?? '');
+    $lastName      = trim($_POST['last_name'] ?? '');
     $contactNumber = trim($_POST['contact_number'] ?? '');
     $dob           = $_POST['date_of_birth'] ?? '';
-    $gender        = $_POST['gender'] ?? 'Other';
+    $gender        = $_POST['gender'] ?? '';
     $address       = trim($_POST['address'] ?? '');
     $agreeTerms    = isset($_POST['agree_terms']);
 
-    if (empty($contactNumber) || empty($dob) || empty($address)) {
-        $errorMessage = 'Please complete all required clinic profile fields.';
+    $fullName = trim($firstName . ($middleName !== '' ? ' ' . $middleName : '') . ' ' . $lastName);
+
+    if (empty($firstName) || empty($lastName) || empty($contactNumber) || empty($dob) || !in_array($gender, ['Male', 'Female', 'Other'], true) || empty($address)) {
+        $errorMessage = 'Please complete all required clinic profile fields (including First Name, Last Name, and Sex / Gender).';
     } elseif (!$agreeTerms) {
         $errorMessage = 'You must agree to the clinic Privacy Notice and Terms of Service.';
     } else {
@@ -55,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ) VALUES (?, ?, ?, ?, NULL, ?, 'google', NOW(), 'Patient', 'Active')
             ");
             $stmtUser->execute([
-                $googleProfile['full_name'],
+                $fullName,
                 $username,
                 $googleProfile['email'],
                 $contactNumber,
@@ -66,15 +71,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 2. Create patient clinical record linked to user_id
             $stmtPt = $db->prepare("
                 INSERT INTO patients (
-                    patient_code, user_id, first_name, last_name, 
+                    patient_code, user_id, first_name, middle_name, last_name, 
                     date_of_birth, gender, contact_number, email, address, is_archived, created_by
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
             ");
             $stmtPt->execute([
                 $patientCode,
                 $newUserId,
-                $googleProfile['first_name'],
-                $googleProfile['last_name'],
+                $firstName,
+                $middleName !== '' ? $middleName : null,
+                $lastName,
                 $dob,
                 $gender,
                 $contactNumber,
@@ -101,14 +107,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['user_id']    = $newUserId;
             $_SESSION['username']   = $username;
-            $_SESSION['full_name']  = $googleProfile['full_name'];
+            $_SESSION['full_name']  = $fullName;
             $_SESSION['email']      = $googleProfile['email'];
             $_SESSION['role']       = 'Patient';
             $_SESSION['patient_id'] = $newPatientId;
             $_SESSION['status']     = 'Active';
             $_SESSION['show_patient_terms_on_login'] = true;
 
-            set_flash('success', "Welcome to the Clinic Portal, {$googleProfile['full_name']}! Your patient account ({$patientCode}) has been successfully created.");
+            set_flash('success', "Welcome to the Clinic Portal, {$fullName}! Your patient account ({$patientCode}) has been successfully created.");
             header("Location: ../patient/appointments/appointments.php");
             exit;
 
@@ -132,6 +138,24 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= $baseUrl ?>shared/shared.css">
     <link rel="stylesheet" href="login.css?v=19">
+    <style>
+        .onboarding-name-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .onboarding-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 560px) {
+            .onboarding-name-grid,
+            .onboarding-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body class="login-page-body" style="overflow-y: auto;">
 
@@ -159,20 +183,38 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
             <div>Authenticated as <strong><?= htmlspecialchars($googleProfile['full_name']) ?></strong>. Please provide your contact details for appointments.</div>
         </div>
 
+        <div class="onboarding-name-grid">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" name="first_name" class="form-control" placeholder="First Name" required value="<?= htmlspecialchars($_POST['first_name'] ?? ($googleProfile['first_name'] ?? '')) ?>">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Middle Name</label>
+                <input type="text" name="middle_name" class="form-control" placeholder="Optional" value="<?= htmlspecialchars($_POST['middle_name'] ?? '') ?>">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" name="last_name" class="form-control" placeholder="Last Name" required value="<?= htmlspecialchars($_POST['last_name'] ?? ($googleProfile['last_name'] ?? '')) ?>">
+            </div>
+        </div>
+
         <div class="form-group">
             <label class="form-label">Contact / Mobile Number *</label>
             <input type="tel" name="contact_number" class="form-control" placeholder="09171234567" required value="<?= htmlspecialchars($_POST['contact_number'] ?? '') ?>">
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div class="onboarding-meta-grid">
             <div class="form-group">
                 <label class="form-label">Date of Birth *</label>
                 <input type="date" name="date_of_birth" class="form-control" required value="<?= htmlspecialchars($_POST['date_of_birth'] ?? '') ?>">
             </div>
 
             <div class="form-group">
-                <label class="form-label">Gender *</label>
+                <label class="form-label">Sex / Gender *</label>
                 <select name="gender" class="form-control" required>
+                    <option value="">-- Select Sex / Gender --</option>
                     <option value="Male" <?= (($_POST['gender'] ?? '') === 'Male') ? 'selected' : '' ?>>Male</option>
                     <option value="Female" <?= (($_POST['gender'] ?? '') === 'Female') ? 'selected' : '' ?>>Female</option>
                     <option value="Other" <?= (($_POST['gender'] ?? '') === 'Other') ? 'selected' : '' ?>>Other</option>
