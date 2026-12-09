@@ -73,7 +73,7 @@ if (isset($_GET['reprinted']) && $_GET['reprinted'] == '1') {
 $clinicName    = get_clinic_setting('clinic_name', 'D.O.C Clinic');
 $clinicContact = get_clinic_setting('contact_number', '(02) 8123-4567 / +63 917 555 8899');
 $clinicEmail   = get_clinic_setting('email_address', 'billing@docclinic.com');
-$clinicAddress = get_clinic_setting('clinic_address', 'Suite 501, Medical Arts Tower, Manila, Philippines');
+$clinicAddress = get_clinic_setting('clinic_address', 'Block 1 Lot 10, Sampaguita St. Maligaya Park, Quezon City');
 $taxTin        = 'TIN: 234-567-890-000 Non-VAT Reg.';
 
 // Calculation of previous payments prior to this specific transaction
@@ -217,13 +217,6 @@ $isReprint = ($receipt['reprint_count'] > 0);
 
     <!-- Receipt Meta Details -->
     <div class="receipt-meta-grid">
-        <div>
-            <div class="receipt-meta-label">Receipt Number</div>
-            <div class="receipt-meta-value" style="font-family:monospace; font-size:13px; color:#059669;">
-                <?= htmlspecialchars($receipt['receipt_number']) ?>
-            </div>
-        </div>
-
         <div>
             <div class="receipt-meta-label">Transaction Reference</div>
             <div class="receipt-meta-value" style="font-family:monospace; font-size:13px;">

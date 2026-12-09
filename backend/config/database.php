@@ -438,6 +438,7 @@ function sync_all_clinic_records() {
             $db->exec("UPDATE audit_logs SET user_name = 'Dra. Julie B. Surara (Orthodontist)' WHERE user_id = 2 OR user_name LIKE '%Sarah Smith%'");
             $db->exec("UPDATE clinic_settings SET setting_value = 'DocDentalClinic@gmail.com' WHERE setting_key = 'clinic_email'");
             $db->exec("UPDATE clinic_settings SET setting_value = '09171404904' WHERE setting_key = 'clinic_phone'");
+            $db->exec("UPDATE clinic_settings SET setting_value = 'Block 1 Lot 10, Sampaguita St. Maligaya Park, Quezon City' WHERE setting_key = 'clinic_address' AND (setting_value LIKE '%Suite 402%' OR setting_value LIKE '%Medical Plaza%' OR setting_value = '')");
             if (!empty($_SESSION['role']) && $_SESSION['role'] === 'Admin' && (empty($_SESSION['full_name']) || stripos($_SESSION['full_name'], 'Saclote') !== false || $_SESSION['full_name'] === 'Administrator' || (int)($_SESSION['user_id'] ?? 0) === 1)) {
                 $_SESSION['full_name'] = 'Dra. Julie B. Surara';
             }
