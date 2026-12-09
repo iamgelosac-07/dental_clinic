@@ -23,7 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $billId         = (int)($_POST['bill_id'] ?? 0);
         $amount         = (float)($_POST['amount'] ?? 0);
         $paymentMethod  = trim($_POST['payment_method'] ?? 'Cash');
-        $paymentRef     = mb_substr(trim($_POST['payment_reference'] ?? ''), 0, 16);
+        $rawRef         = trim($_POST['payment_reference'] ?? '');
+        if ($paymentMethod === 'GCash') {
+            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 11);
+        } elseif ($paymentMethod === 'Bank Transfer') {
+            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 16);
+        } else {
+            $paymentRef = mb_substr($rawRef, 0, 16);
+        }
         $notes          = trim($_POST['notes'] ?? '');
 
         // Fetch Bill & Verify Balance
@@ -123,10 +130,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $appointmentId   = !empty($_POST['appointment_id']) ? (int)$_POST['appointment_id'] : null;
         $serviceDesc     = trim($_POST['service_description'] ?? 'General Dental Procedure');
         $totalAmount     = (float)($_POST['total_amount'] ?? 0);
-        $discountAmount  = (float)($_POST['discount_amount'] ?? 0);
+        $discountAmount  = 0.00;
         $initialPayment  = (float)($_POST['initial_payment'] ?? 0);
         $paymentMethod   = trim($_POST['payment_method'] ?? 'Cash');
-        $paymentRef      = mb_substr(trim($_POST['payment_reference'] ?? ''), 0, 16);
+        $rawRef          = trim($_POST['payment_reference'] ?? '');
+        if ($paymentMethod === 'GCash') {
+            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 11);
+        } elseif ($paymentMethod === 'Bank Transfer') {
+            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 16);
+        } else {
+            $paymentRef = mb_substr($rawRef, 0, 16);
+        }
         $notes           = trim($_POST['notes'] ?? '');
 
         if (!$patientId || $totalAmount <= 0) {
@@ -489,7 +503,7 @@ require_once __DIR__ . '/../shared/header.php';
                 <!-- Payment Method -->
                 <div class="form-group" style="margin-bottom:14px;">
                     <label class="form-label" style="font-weight:700;">Payment Method <span style="color:#ef4444;">*</span></label>
-                    <select name="payment_method" class="form-control" required style="font-size:13px;" onchange="toggleRefField(this.value)">
+                    <select name="payment_method" id="mainPaymentMethod" class="form-control" required style="font-size:13px;" onchange="updatePaymentReferenceRules(this.value, document.getElementById('mainPaymentRef'))">
                         <option value="Cash" selected>Cash (Over-the-counter)</option>
                         <option value="GCash">GCash (QR / Mobile Wallet)</option>
                         <option value="Bank Transfer">Bank Transfer (InstaPay / PESONet)</option>
@@ -498,8 +512,8 @@ require_once __DIR__ . '/../shared/header.php';
 
                 <!-- Electronic Reference Number -->
                 <div class="form-group" id="refFieldContainer" style="margin-bottom:14px;">
-                    <label class="form-label" style="font-weight:700;">Reference / Trace Number</label>
-                    <input type="text" name="payment_reference" class="form-control" maxlength="16" placeholder="e.g. GCash Ref #, Bank Trace # (Max 16 chars)" style="font-size:13px;">
+                    <label class="form-label" style="font-weight:700;">Reference / Trace Number <span id="mainRefHint" style="font-size:11px; font-weight:600; color:#64748b;"></span></label>
+                    <input type="text" name="payment_reference" id="mainPaymentRef" class="form-control" maxlength="16" oninput="enforcePaymentReferenceInput(this, document.getElementById('mainPaymentMethod').value)" placeholder="Optional for Cash" style="font-size:13px;">
                 </div>
 
                 <!-- Notes -->
@@ -576,17 +590,10 @@ require_once __DIR__ . '/../shared/header.php';
                 </select>
             </div>
 
-            <!-- Amounts Grid -->
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
-                <div class="form-group">
-                    <label class="form-label" style="font-weight:700;">Total Amount (₱) <span style="color:#ef4444;">*</span></label>
-                    <input type="number" name="total_amount" id="billTotalInput" class="form-control" step="0.01" min="1" max="100000" required placeholder="0.00" oninput="calculateNet()" style="font-weight:700;">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" style="font-weight:700;">Authorized Discount (₱)</label>
-                    <input type="number" name="discount_amount" id="billDiscountInput" class="form-control" step="0.01" min="0" max="100000" value="0.00" oninput="calculateNet()">
-                </div>
+            <!-- Total Amount -->
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" style="font-weight:700;">Total Amount (₱) <span style="color:#ef4444;">*</span></label>
+                <input type="number" name="total_amount" id="billTotalInput" class="form-control" step="0.01" min="1" max="100000" required placeholder="0.00" oninput="calculateNet()" style="font-weight:700;">
             </div>
 
             <!-- Immediate Payment Checkbox / Option -->
@@ -603,7 +610,7 @@ require_once __DIR__ . '/../shared/header.php';
                     </div>
                     <div>
                         <label style="font-size:11px; font-weight:700; color:#5b21b6;">Payment Method</label>
-                        <select name="payment_method" class="form-control" style="font-size:13px;">
+                        <select name="payment_method" id="modalPaymentMethod" class="form-control" style="font-size:13px;" onchange="updatePaymentReferenceRules(this.value, document.getElementById('modalPaymentRef'), document.getElementById('modalRefHint'))">
                             <option value="Cash">Cash</option>
                             <option value="GCash">GCash</option>
                             <option value="Bank Transfer">Bank Transfer</option>
@@ -612,7 +619,8 @@ require_once __DIR__ . '/../shared/header.php';
                 </div>
 
                 <div style="margin-top:8px;">
-                    <input type="text" name="payment_reference" class="form-control" maxlength="16" placeholder="Electronic trace / Ref number if applicable (Max 16 chars)" style="font-size:12px;">
+                    <div id="modalRefHint" style="font-size:11px; font-weight:600; color:#5b21b6; margin-bottom:4px;"></div>
+                    <input type="text" name="payment_reference" id="modalPaymentRef" class="form-control" maxlength="16" oninput="enforcePaymentReferenceInput(this, document.getElementById('modalPaymentMethod').value)" placeholder="Optional for Cash" style="font-size:12px;">
                 </div>
             </div>
 
@@ -662,16 +670,61 @@ function clampAmountField(input, maxVal) {
 
 function calculateNet() {
     const totalInput = document.getElementById('billTotalInput');
-    const discountInput = document.getElementById('billDiscountInput');
     const payInput = document.getElementById('initialPayInput');
 
     const total = clampAmountField(totalInput, 100000);
-    const discount = clampAmountField(discountInput, 100000);
-    const net = Math.min(100000, Math.max(0, total - discount));
+    const net = Math.min(100000, Math.max(0, total));
     document.getElementById('netBillDisplay').innerText = 'Net: ₱' + net.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     payInput.max = Number.isInteger(net) ? String(net) : net.toFixed(2);
     payInput.value = Number.isInteger(net) ? String(net) : net.toFixed(2);
 }
+
+function updatePaymentReferenceRules(method, inputEl, hintEl) {
+    if (!inputEl) return;
+    if (!hintEl && inputEl.id === 'mainPaymentRef') {
+        hintEl = document.getElementById('mainRefHint');
+    }
+    if (method === 'GCash') {
+        inputEl.maxLength = 11;
+        inputEl.inputMode = 'numeric';
+        inputEl.setAttribute('pattern', '[0-9]{11}');
+        inputEl.placeholder = 'GCash Ref # (11 digits only)';
+        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
+        if (hintEl) hintEl.textContent = '(GCash: 11 digits only)';
+    } else if (method === 'Bank Transfer') {
+        inputEl.maxLength = 16;
+        inputEl.inputMode = 'numeric';
+        inputEl.setAttribute('pattern', '[0-9]{1,16}');
+        inputEl.placeholder = 'Bank Trace # (16 digits max, numbers only)';
+        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 16);
+        if (hintEl) hintEl.textContent = '(Bank Transfer: 16 digits max, numbers only)';
+    } else {
+        inputEl.maxLength = 16;
+        inputEl.inputMode = 'text';
+        inputEl.removeAttribute('pattern');
+        inputEl.placeholder = 'Optional for Cash';
+        if (hintEl) hintEl.textContent = '';
+    }
+}
+
+function enforcePaymentReferenceInput(inputEl, method) {
+    if (!inputEl) return;
+    if (method === 'GCash') {
+        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
+    } else if (method === 'Bank Transfer') {
+        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 16);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var mainMethod = document.getElementById('mainPaymentMethod');
+    var mainRef = document.getElementById('mainPaymentRef');
+    if (mainMethod && mainRef) updatePaymentReferenceRules(mainMethod.value, mainRef);
+
+    var modalMethod = document.getElementById('modalPaymentMethod');
+    var modalRef = document.getElementById('modalPaymentRef');
+    if (modalMethod && modalRef) updatePaymentReferenceRules(modalMethod.value, modalRef, document.getElementById('modalRefHint'));
+});
 
 function clampInitialPay() {
     const payInput = document.getElementById('initialPayInput');
