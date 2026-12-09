@@ -272,7 +272,6 @@ $isReprint = ($receipt['reprint_count'] > 0);
         <thead>
             <tr>
                 <th>Description / Procedure</th>
-                <th style="text-align:center;">Qty</th>
                 <th style="text-align:right;">Rate</th>
                 <th style="text-align:right;">Subtotal</th>
             </tr>
@@ -282,14 +281,13 @@ $isReprint = ($receipt['reprint_count'] > 0);
                 <?php foreach ($items as $item): ?>
                     <tr>
                         <td style="font-weight:600;"><?= htmlspecialchars($item['description']) ?></td>
-                        <td style="text-align:center;"><?= $item['quantity'] ?></td>
                         <td style="text-align:right;">₱<?= number_format($item['unit_price'], 2) ?></td>
                         <td style="text-align:right; font-weight:700;">₱<?= number_format($item['subtotal'], 2) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="4" style="font-weight:600;">Dental Clinical Services &amp; Consultation</td>
+                    <td colspan="3" style="font-weight:600;">Dental Clinical Services &amp; Consultation</td>
                 </tr>
             <?php endif; ?>
         </tbody>
