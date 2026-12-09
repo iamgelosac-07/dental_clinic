@@ -216,28 +216,43 @@ $stmt = $db->query("
            p.patient_code, p.first_name, p.last_name, 
            CONCAT(p.first_name, ' ', p.last_name) AS patient_name,
            u.full_name AS dentist_name,
-           a.appointment_code,
-           b.id AS bill_id,
-           b.bill_number,
-           b.status AS bill_status,
-           b.paid_amount AS bill_paid_amount,
-           b.balance_amount AS bill_balance_amount
+           a.appointment_code
     FROM dental_records r
     JOIN patients p ON r.patient_id = p.id
     JOIN users u ON r.dentist_id = u.id
     LEFT JOIN appointments a ON r.appointment_id = a.id
-    LEFT JOIN bills b ON b.id = (
-        SELECT b2.id
-        FROM bills b2
-        LEFT JOIN bill_items bi2 ON bi2.bill_id = b2.id
-        WHERE bi2.treatment_record_id = r.id
-           OR (r.appointment_id IS NOT NULL AND b2.appointment_id = r.appointment_id)
-        ORDER BY b2.id DESC
-        LIMIT 1
-    )
     ORDER BY r.examination_date DESC, r.id DESC
 ");
 $records = $stmt->fetchAll();
+
+$recBillStmt = $db->prepare("
+    SELECT b2.id AS bill_id, b2.bill_number, b2.status AS bill_status,
+           b2.paid_amount AS bill_paid_amount, b2.balance_amount AS bill_balance_amount
+    FROM bills b2
+    LEFT JOIN bill_items bi2 ON bi2.bill_id = b2.id
+    WHERE bi2.treatment_record_id = ?
+       OR (? IS NOT NULL AND b2.appointment_id = ?)
+    ORDER BY b2.id DESC
+    LIMIT 1
+");
+foreach ($records as &$recRow) {
+    $recRow['bill_id'] = null;
+    $recRow['bill_number'] = null;
+    $recRow['bill_status'] = null;
+    $recRow['bill_paid_amount'] = null;
+    $recRow['bill_balance_amount'] = null;
+
+    $apptIdVal = !empty($recRow['appointment_id']) ? (int)$recRow['appointment_id'] : null;
+    $recBillStmt->execute([(int)$recRow['id'], $apptIdVal, $apptIdVal]);
+    if ($bRow = $recBillStmt->fetch(PDO::FETCH_ASSOC)) {
+        $recRow['bill_id']             = $bRow['bill_id'];
+        $recRow['bill_number']         = $bRow['bill_number'];
+        $recRow['bill_status']         = $bRow['bill_status'];
+        $recRow['bill_paid_amount']    = $bRow['bill_paid_amount'];
+        $recRow['bill_balance_amount'] = $bRow['bill_balance_amount'];
+    }
+}
+unset($recRow);
 
 // Compute KPI metrics & Filter Pill counts
 $todayDate = date('Y-m-d');

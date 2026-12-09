@@ -427,23 +427,36 @@ $appointments = $db->query("
         p.patient_code,
         CONCAT(p.first_name, ' ', p.last_name) AS patient_name,
         p.contact_number AS patient_phone,
-        u.full_name AS dentist_name,
-        b.bill_number,
-        b.status AS bill_status,
-        b.total_amount AS bill_total,
-        dr.id AS dental_record_id,
-        dr.record_code AS dental_record_code
+        u.full_name AS dentist_name
     FROM appointments a
     JOIN patients p ON a.patient_id = p.id
     JOIN users u ON a.dentist_id = u.id
-    LEFT JOIN bills b ON b.id = (
-        SELECT b2.id FROM bills b2 WHERE b2.appointment_id = a.id ORDER BY b2.id DESC LIMIT 1
-    )
-    LEFT JOIN dental_records dr ON dr.id = (
-        SELECT dr2.id FROM dental_records dr2 WHERE dr2.appointment_id = a.id ORDER BY dr2.id DESC LIMIT 1
-    )
     ORDER BY a.appointment_date DESC, a.start_time DESC
 ")->fetchAll(PDO::FETCH_ASSOC);
+
+$apptBillStmt = $db->prepare("SELECT bill_number, status AS bill_status, total_amount AS bill_total FROM bills WHERE appointment_id = ? ORDER BY id DESC LIMIT 1");
+$apptRecStmt  = $db->prepare("SELECT id AS dental_record_id, record_code AS dental_record_code FROM dental_records WHERE appointment_id = ? ORDER BY id DESC LIMIT 1");
+foreach ($appointments as &$apptRow) {
+    $apptRow['bill_number'] = null;
+    $apptRow['bill_status'] = null;
+    $apptRow['bill_total'] = null;
+    $apptRow['dental_record_id'] = null;
+    $apptRow['dental_record_code'] = null;
+
+    $aid = (int)$apptRow['id'];
+    $apptBillStmt->execute([$aid]);
+    if ($bRow = $apptBillStmt->fetch(PDO::FETCH_ASSOC)) {
+        $apptRow['bill_number'] = $bRow['bill_number'];
+        $apptRow['bill_status'] = $bRow['bill_status'];
+        $apptRow['bill_total']  = $bRow['bill_total'];
+    }
+    $apptRecStmt->execute([$aid]);
+    if ($rRow = $apptRecStmt->fetch(PDO::FETCH_ASSOC)) {
+        $apptRow['dental_record_id']   = $rRow['dental_record_id'];
+        $apptRow['dental_record_code'] = $rRow['dental_record_code'];
+    }
+}
+unset($apptRow);
 
 // Fetch active services from DB with fallback
 $servicesList = [];
