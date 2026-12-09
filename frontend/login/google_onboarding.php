@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $contactNumber = preg_replace('/\D+/', '', trim($_POST['contact_number'] ?? ''));
     $dob           = $_POST['date_of_birth'] ?? '';
     $gender        = $_POST['gender'] ?? '';
-    $address       = mb_substr(trim($_POST['address'] ?? ''), 0, 75);
+    $address       = mb_substr(trim($_POST['address'] ?? ''), 0, 60);
     $agreeTerms    = isset($_POST['agree_terms']);
 
     $fullName = trim($firstName . ($middleName !== '' ? ' ' . $middleName : '') . ' ' . $lastName);
@@ -226,7 +226,7 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
 
         <div class="form-group">
             <label class="form-label">Residential Address *</label>
-            <textarea name="address" class="form-control" rows="2" maxlength="75" placeholder="Street, Barangay, City, Province (Max 75 chars)" required><?= htmlspecialchars(mb_substr($_POST['address'] ?? '', 0, 75)) ?></textarea>
+            <textarea name="address" class="form-control" rows="2" maxlength="60" placeholder="Street, Barangay, City, Province (Max 60 chars)" required><?= htmlspecialchars(mb_substr($_POST['address'] ?? '', 0, 60)) ?></textarea>
         </div>
 
         <div class="form-group" style="margin-top:14px; background:#faf8ff; border:1px solid #ede9fe; border-radius:10px; padding:12px 14px;">

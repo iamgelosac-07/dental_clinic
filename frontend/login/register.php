@@ -42,8 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage = 'Please complete all required fields.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errorMessage = 'Please provide a valid email address.';
-    } elseif (strlen($firstName) > 30 || strlen($middleName) > 30 || strlen($lastName) > 30 || strlen($email) > 30 || strlen($contactNumber) > 30 || strlen($address) > 30) {
-        $errorMessage = 'All text fields must be at most 30 characters in length.';
+    } elseif (strlen($firstName) > 30 || strlen($middleName) > 30 || strlen($lastName) > 30 || strlen($email) > 30 || strlen($contactNumber) > 30) {
+        $errorMessage = 'Name, email, and contact fields must be at most 30 characters in length.';
+    } elseif (strlen($address) > 60) {
+        $errorMessage = 'Complete Address must be at most 60 characters in length.';
     } elseif (strlen($password) > 30) {
         $errorMessage = 'Password must be at most 30 characters in length.';
     } elseif ($password !== $confirmPassword) {
@@ -219,7 +221,7 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
 
         <div class="form-group">
             <label class="form-label">Complete Address *</label>
-            <input type="text" name="address" class="form-control" placeholder="House/Unit #, Street, Barangay, City, Province" maxlength="30" required value="<?= htmlspecialchars($_POST['address'] ?? '') ?>">
+            <input type="text" name="address" class="form-control" placeholder="House/Unit #, Street, Barangay, City, Province" maxlength="60" required value="<?= htmlspecialchars($_POST['address'] ?? '') ?>">
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
