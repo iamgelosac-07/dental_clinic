@@ -90,6 +90,7 @@ $nonce = bin2hex(random_bytes(16));
 
 $_SESSION['oauth_state'] = $state;
 $_SESSION['oauth_nonce'] = $nonce;
+session_write_close();
 
 // Redirect user to Google sign-in consent screen
 $authUrl = get_google_auth_url($state, $nonce);

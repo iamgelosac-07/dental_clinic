@@ -103,6 +103,7 @@ try {
             'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
         ];
 
+        session_write_close();
         header("Location: google_verify.php");
         exit;
     }
@@ -150,6 +151,7 @@ try {
             'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
         ];
 
+        session_write_close();
         header("Location: google_verify.php");
         exit;
     }
@@ -178,6 +180,7 @@ try {
         'mail_error'   => !empty($mailRes['sent']) ? '' : ($mailRes['error'] ?? 'Failed to send verification email.'),
     ];
 
+    session_write_close();
     header("Location: google_verify.php");
     exit;
 

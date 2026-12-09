@@ -28,6 +28,14 @@ if (!empty($_SESSION['user_id'])) {
 $errorMessage = '';
 $successMessage = '';
 
+if ($flash = get_flash()) {
+    if (($flash['type'] ?? '') === 'success') {
+        $successMessage = $flash['message'] ?? '';
+    } else {
+        $errorMessage = $flash['message'] ?? '';
+    }
+}
+
 if (isset($_GET['error']) && $_GET['error'] === 'inactive') {
     $errorMessage = 'Your account has been deactivated. Please contact clinic management.';
 }
@@ -141,7 +149,7 @@ if ($contactEmail === '') {
     $contactEmail = $clinicEmailSetting !== '' ? $clinicEmailSetting : 'DocDentalClinic@gmail.com';
 }
 
-$autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset($_GET['signin']));
+$autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset($_GET['signin']) || isset($_GET['open_login']));
 ?>
 <!DOCTYPE html>
 <html lang="en">

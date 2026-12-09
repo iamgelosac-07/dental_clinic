@@ -66,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($flow === 'onboarding') {
                 $_SESSION['google_pending_profile'] = $pending['profile'];
+                session_write_close();
                 header('Location: google_onboarding.php');
                 exit;
             }
@@ -100,6 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['patient_id'] = $pending['patient_id'] ?? null;
             $_SESSION['status']     = $pending['status'] ?? 'Active';
             $_SESSION['show_patient_terms_on_login'] = true;
+            session_write_close();
 
             header('Location: ../patient/appointments/appointments.php');
             exit;
