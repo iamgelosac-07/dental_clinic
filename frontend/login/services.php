@@ -108,6 +108,7 @@ function getPublicServiceIcon($name) {
             <a href="login.php#home" class="portal-nav-link">Home</a>
             <a href="services.php" class="portal-nav-link active">Dental Services</a>
             <a href="clinic_info.php" class="portal-nav-link">Clinic &amp; Dentist Info</a>
+            <a href="#" onclick="openPatientTermsModal(); return false;" class="portal-nav-link">Terms &amp; Conditions</a>
         </nav>
 
         <div class="portal-nav-actions">
@@ -127,6 +128,7 @@ function getPublicServiceIcon($name) {
         <a href="login.php#home" class="portal-mobile-link">Home</a>
         <a href="services.php" class="portal-mobile-link active" style="color:#6d28d9;">Dental Services</a>
         <a href="clinic_info.php" class="portal-mobile-link">Clinic &amp; Dentist Info</a>
+        <a href="#" onclick="openPatientTermsModal(); return false;" class="portal-mobile-link">Terms &amp; Conditions</a>
         <div class="portal-mobile-actions">
             <a href="login.php?signin=1" class="portal-btn-primary">
                 <span class="material-symbols-outlined">login</span>
@@ -171,6 +173,7 @@ function getPublicServiceIcon($name) {
     </section>
 </main>
 
+<?php require_once __DIR__ . '/../shared/terms_conditions_modal.php'; ?>
 <script src="login.js?v=18"></script>
 </body>
 </html>

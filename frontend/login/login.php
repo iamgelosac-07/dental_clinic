@@ -173,6 +173,7 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
             <a href="#home" class="portal-nav-link">Home</a>
             <a href="services.php" class="portal-nav-link">Dental Services</a>
             <a href="clinic_info.php" class="portal-nav-link">Clinic &amp; Dentist Info</a>
+            <a href="#" onclick="openPatientTermsModal(); return false;" class="portal-nav-link">Terms &amp; Conditions</a>
         </nav>
 
         <div class="portal-nav-actions">
@@ -193,6 +194,7 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
         <a href="#home" class="portal-mobile-link">Home</a>
         <a href="services.php" class="portal-mobile-link">Dental Services</a>
         <a href="clinic_info.php" class="portal-mobile-link">Clinic &amp; Dentist Info</a>
+        <a href="#" onclick="openPatientTermsModal(); return false;" class="portal-mobile-link">Terms &amp; Conditions</a>
         <div class="portal-mobile-actions">
             <button type="button" class="portal-btn-primary" id="mobileOpenLoginBtn">
                 <span class="material-symbols-outlined">login</span>
@@ -348,6 +350,7 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
     </div>
 </div>
 
+<?php require_once __DIR__ . '/../shared/terms_conditions_modal.php'; ?>
 <!-- Module-Specific Script -->
 <script src="login.js?v=18"></script>
 </body>
