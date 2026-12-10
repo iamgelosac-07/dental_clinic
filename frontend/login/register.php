@@ -26,6 +26,19 @@ $modalSuccess = '';
 $db = getDB();
 
 if (isset($_GET['cancel_verify'])) {
+    if (!empty($_SESSION['register_2fa_pending'])) {
+        $p = $_SESSION['register_2fa_pending'];
+        $_SESSION['register_draft'] = [
+            'first_name'     => $p['first_name'] ?? '',
+            'middle_name'    => $p['middle_name'] ?? '',
+            'last_name'      => $p['last_name'] ?? '',
+            'email'          => $p['email'] ?? '',
+            'contact_number' => $p['contact_number'] ?? '',
+            'date_of_birth'  => $p['dob'] ?? '',
+            'gender'         => $p['gender'] ?? 'Male',
+            'address'        => $p['address'] ?? '',
+        ];
+    }
     unset($_SESSION['register_2fa_pending']);
     session_write_close();
     header("Location: register.php");
@@ -243,6 +256,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pendingReg = $_SESSION['register_2fa_pending'] ?? null;
+$regDraft   = $_SESSION['register_draft'] ?? ($pendingReg ? [
+    'first_name'     => $pendingReg['first_name'] ?? '',
+    'middle_name'    => $pendingReg['middle_name'] ?? '',
+    'last_name'      => $pendingReg['last_name'] ?? '',
+    'email'          => $pendingReg['email'] ?? '',
+    'contact_number' => $pendingReg['contact_number'] ?? '',
+    'date_of_birth'  => $pendingReg['dob'] ?? '',
+    'gender'         => $pendingReg['gender'] ?? 'Male',
+    'address'        => $pendingReg['address'] ?? '',
+] : []);
+unset($_SESSION['register_draft']);
 $regSecondsLeft = $pendingReg ? max(0, (int)$pendingReg['expires_at'] - time()) : 0;
 
 $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
@@ -283,47 +307,48 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
             <div class="form-group">
                 <label class="form-label">First Name *</label>
-                <input type="text" name="first_name" class="form-control" placeholder="Maria" maxlength="30" required value="<?= htmlspecialchars($_POST['first_name'] ?? '') ?>">
+                <input type="text" name="first_name" class="form-control" placeholder="Maria" maxlength="30" required value="<?= htmlspecialchars($_POST['first_name'] ?? ($regDraft['first_name'] ?? '')) ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Middle Name</label>
-                <input type="text" name="middle_name" class="form-control" placeholder="Santos" maxlength="30" value="<?= htmlspecialchars($_POST['middle_name'] ?? '') ?>">
+                <input type="text" name="middle_name" class="form-control" placeholder="Santos" maxlength="30" value="<?= htmlspecialchars($_POST['middle_name'] ?? ($regDraft['middle_name'] ?? '')) ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Last Name *</label>
-                <input type="text" name="last_name" class="form-control" placeholder="Cruz" maxlength="30" required value="<?= htmlspecialchars($_POST['last_name'] ?? '') ?>">
+                <input type="text" name="last_name" class="form-control" placeholder="Cruz" maxlength="30" required value="<?= htmlspecialchars($_POST['last_name'] ?? ($regDraft['last_name'] ?? '')) ?>">
             </div>
         </div>
 
         <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:12px;">
             <div class="form-group">
                 <label class="form-label">Gmail Account *</label>
-                <input type="email" name="email" class="form-control" placeholder="yourname@gmail.com" maxlength="60" pattern=".+@gmail\.com$" title="Please enter a valid @gmail.com address" required value="<?= htmlspecialchars($_POST['email'] ?? ($pendingReg['email'] ?? '')) ?>">
+                <input type="email" name="email" class="form-control" placeholder="yourname@gmail.com" maxlength="60" pattern=".+@gmail\.com$" title="Please enter a valid @gmail.com address" required value="<?= htmlspecialchars($_POST['email'] ?? ($regDraft['email'] ?? '')) ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Mobile Number *</label>
-                <input type="tel" name="contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" placeholder="09171234567 (11 digits)" required value="<?= htmlspecialchars(substr(preg_replace('/\D+/', '', $_POST['contact_number'] ?? ''), 0, 11)) ?>">
+                <input type="tel" name="contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" placeholder="09171234567 (11 digits)" required value="<?= htmlspecialchars(substr(preg_replace('/\D+/', '', $_POST['contact_number'] ?? ($regDraft['contact_number'] ?? '')), 0, 11)) ?>">
             </div>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
             <div class="form-group">
                 <label class="form-label">Date of Birth *</label>
-                <input type="date" name="date_of_birth" class="form-control" required value="<?= htmlspecialchars($_POST['date_of_birth'] ?? '') ?>">
+                <input type="date" name="date_of_birth" class="form-control" required value="<?= htmlspecialchars($_POST['date_of_birth'] ?? ($regDraft['date_of_birth'] ?? '')) ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Sex / Gender *</label>
+                <?php $selGender = $_POST['gender'] ?? ($regDraft['gender'] ?? ''); ?>
                 <select name="gender" class="form-control" required>
-                    <option value="Male" <?= (($_POST['gender'] ?? '') === 'Male') ? 'selected' : '' ?>>Male</option>
-                    <option value="Female" <?= (($_POST['gender'] ?? '') === 'Female') ? 'selected' : '' ?>>Female</option>
-                    <option value="Other" <?= (($_POST['gender'] ?? '') === 'Other') ? 'selected' : '' ?>>Other</option>
+                    <option value="Male" <?= ($selGender === 'Male') ? 'selected' : '' ?>>Male</option>
+                    <option value="Female" <?= ($selGender === 'Female') ? 'selected' : '' ?>>Female</option>
+                    <option value="Other" <?= ($selGender === 'Other') ? 'selected' : '' ?>>Other</option>
                 </select>
             </div>
         </div>
 
         <div class="form-group">
             <label class="form-label">Complete Address *</label>
-            <input type="text" name="address" class="form-control" placeholder="House/Unit #, Street, Barangay, City, Province" maxlength="60" required value="<?= htmlspecialchars($_POST['address'] ?? '') ?>">
+            <input type="text" name="address" class="form-control" placeholder="House/Unit #, Street, Barangay, City, Province" maxlength="60" required value="<?= htmlspecialchars($_POST['address'] ?? ($regDraft['address'] ?? '')) ?>">
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
@@ -349,7 +374,7 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
 
         <div class="form-group" style="margin-top:14px; background:#faf8ff; border:1px solid #ede9fe; border-radius:10px; padding:12px 14px;">
             <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#334155; cursor:pointer;">
-                <input type="checkbox" name="agree_terms" value="1" required style="margin-top:3px; accent-color:#7c3aed;">
+                <input type="checkbox" name="agree_terms" value="1" required <?= (!empty($_POST['agree_terms']) || !empty($regDraft)) ? 'checked' : '' ?> style="margin-top:3px; accent-color:#7c3aed;">
                 <span>
                     I have read and agree to the clinic's 
                     <a href="#" onclick="openPatientTermsModal(); return false;" style="color:#7c3aed; font-weight:700; text-decoration:underline;">Terms &amp; Conditions</a> 
