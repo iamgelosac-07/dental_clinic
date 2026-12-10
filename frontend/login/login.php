@@ -351,6 +351,16 @@ $autoOpenLoginModal = (!empty($errorMessage) || !empty($successMessage) || isset
 </div>
 
 <?php require_once __DIR__ . '/../shared/terms_conditions_modal.php'; ?>
+<?php if (!$autoOpenLoginModal): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (!sessionStorage.getItem('doc_landing_terms_shown') && typeof openPatientTermsModal === 'function') {
+        sessionStorage.setItem('doc_landing_terms_shown', '1');
+        openPatientTermsModal();
+    }
+});
+</script>
+<?php endif; ?>
 <!-- Module-Specific Script -->
 <script src="login.js?v=18"></script>
 </body>
