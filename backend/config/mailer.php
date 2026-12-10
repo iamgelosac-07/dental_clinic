@@ -174,3 +174,16 @@ if (!function_exists('send_password_reset_code_email')) {
         );
     }
 }
+
+if (!function_exists('send_registration_code_email')) {
+    function send_registration_code_email($toEmail, $toName, $code) {
+        return send_verification_code_email(
+            $toEmail,
+            $toName,
+            $code,
+            'D.O.C Clinic Registration Code',
+            'Verify Your Gmail for D.O.C Clinic',
+            'use the 6-digit verification code below to complete your patient account registration:'
+        );
+    }
+}
