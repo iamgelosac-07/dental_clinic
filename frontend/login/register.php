@@ -171,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $middleName      = trim($_POST['middle_name'] ?? '');
         $lastName        = trim($_POST['last_name'] ?? '');
         $email           = strtolower(trim($_POST['email'] ?? ''));
-        $contactNumber   = trim($_POST['contact_number'] ?? '');
+        $contactNumber   = preg_replace('/\D+/', '', trim($_POST['contact_number'] ?? ''));
         $dob             = $_POST['date_of_birth'] ?? '';
         $gender          = $_POST['gender'] ?? 'Other';
         $address         = trim($_POST['address'] ?? '');
@@ -184,8 +184,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errorMessage = 'Please complete all required fields.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/@gmail\.com$/i', $email)) {
             $errorMessage = 'Please provide a valid Gmail account (@gmail.com).';
-        } elseif (strlen($firstName) > 30 || strlen($middleName) > 30 || strlen($lastName) > 30 || strlen($contactNumber) > 30) {
-            $errorMessage = 'Name and contact fields must be at most 30 characters in length.';
+        } elseif (strlen($firstName) > 30 || strlen($middleName) > 30 || strlen($lastName) > 30) {
+            $errorMessage = 'Name fields must be at most 30 characters in length.';
+        } elseif (strlen($contactNumber) !== 11) {
+            $errorMessage = 'Mobile Number must be exactly 11 digits (numbers only).';
         } elseif (strlen($email) > 60) {
             $errorMessage = 'Gmail account must be at most 60 characters in length.';
         } elseif (strlen($address) > 60) {
@@ -300,7 +302,7 @@ $clinicName = get_clinic_setting('clinic_name', 'D.O.C Clinic');
             </div>
             <div class="form-group">
                 <label class="form-label">Mobile Number *</label>
-                <input type="tel" name="contact_number" class="form-control" placeholder="09171234567" maxlength="30" required value="<?= htmlspecialchars($_POST['contact_number'] ?? '') ?>">
+                <input type="tel" name="contact_number" class="form-control" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" placeholder="09171234567 (11 digits)" required value="<?= htmlspecialchars(substr(preg_replace('/\D+/', '', $_POST['contact_number'] ?? ''), 0, 11)) ?>">
             </div>
         </div>
 
