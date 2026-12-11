@@ -28,7 +28,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
     header('Content-Type: application/json');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
-    sync_all_clinic_records();
+    auto_cancel_expired_appointments($db);
     $dentistId = (int)($_GET['dentist_id'] ?? 0);
     $date      = $_GET['date'] ?? '';
 
@@ -205,7 +205,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_slots') {
 // POST: Process Appointment Request
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    sync_all_clinic_records();
+    auto_cancel_expired_appointments($db);
 
     $dentistId   = (int)($_POST['dentist_id'] ?? 0);
     $serviceType = trim($_POST['service_type'] ?? '');
@@ -308,6 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->commit();
                 log_activity('APPOINTMENT_REQUEST', 'appointments', $newApptId, "Patient requested appointment {$apptCode} for {$apptDate}");
                 set_flash('success', "Your appointment request {$apptCode} has been submitted! Our clinic staff will review and approve your schedule shortly.");
+                session_write_close();
                 header("Location: appointments.php?tab=pending");
                 exit;
             }
@@ -651,10 +652,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var form = document.getElementById('appointmentRequestForm');
     if (form) {
         form.addEventListener('submit', function(e) {
-            if (isSubmittingVerified) return;
-
-            var dentistId = document.getElementById('selectDentist').value;
-            var date = document.getElementById('inputDate').value;
             var startTime = document.getElementById('inputStartTime').value;
 
             if (!startTime) {
@@ -663,53 +660,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // Live pre-submit verification to block duplicate booking if another patient booked while page was open
-            e.preventDefault();
             var submitBtn = document.getElementById('submitRequestBtn');
-            if (submitBtn) submitBtn.disabled = true;
-
-            fetch('request.php?ajax=get_slots&dentist_id=' + encodeURIComponent(dentistId) + '&date=' + encodeURIComponent(date) + '&_t=' + Date.now(), { cache: 'no-store' })
-                .then(function(res) { return res.json(); })
-                .then(function(data) {
-                    var matchingSlot = null;
-                    if (data && data.slots) {
-                        for (var i = 0; i < data.slots.length; i++) {
-                            if (data.slots[i].start === startTime) {
-                                matchingSlot = data.slots[i];
-                                break;
-                            }
-                        }
-                    }
-
-                    if (!matchingSlot || !matchingSlot.available) {
-                        if (submitBtn) submitBtn.disabled = false;
-                        loadAvailableSlots();
-                        var label = matchingSlot ? matchingSlot.label : startTime;
-                        var msg = (matchingSlot && matchingSlot.reason === 'Past Slot')
-                            ? 'Cannot proceed: The time slot ' + label + ' has already passed. Please select an upcoming available time slot.'
-                            : 'Cannot proceed: The time slot ' + label + ' is no longer available. Please select a different available time slot.';
-                        showSlotAlert(msg);
-                        return;
-                    }
-
-                    isSubmittingVerified = true;
-                    form.submit();
-                })
-                .catch(function() {
-                    isSubmittingVerified = true;
-                    form.submit();
-                });
+            if (submitBtn) {
+                if (submitBtn.disabled) {
+                    e.preventDefault();
+                    return;
+                }
+                submitBtn.disabled = true;
+            }
         });
     }
-
-    // Real-time slot refresh every 30s so expired slots lock automatically while page stays open
-    setInterval(function() {
-        var dentistId = document.getElementById('selectDentist') ? document.getElementById('selectDentist').value : '';
-        var date = document.getElementById('inputDate') ? document.getElementById('inputDate').value : '';
-        if (dentistId && date) {
-            loadAvailableSlots();
-        }
-    }, 30000);
 });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
