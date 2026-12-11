@@ -39,7 +39,7 @@ try {
     <!-- Shared Styles -->
     <link rel="stylesheet" href="<?= $baseUrl ?>shared/shared.css?v=20">
     <!-- Receptionist Specialized Styles -->
-    <link rel="stylesheet" href="<?= $baseUrl ?>receptionist/shared/receptionist.css?v=27">
+    <link rel="stylesheet" href="<?= $baseUrl ?>receptionist/shared/receptionist.css?v=28">
     <?php if (!empty($customCss)): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($customCss) ?>">
     <?php endif; ?>
