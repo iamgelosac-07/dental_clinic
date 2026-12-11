@@ -37,7 +37,6 @@ $receptionistNavItems = [
     'checkin'       => ['label' => 'Check-in / Patient Visits',        'icon' => 'how_to_reg',       'url' => $baseUrl . 'receptionist/checkin/checkin.php',           'badge' => $sidebarWaitingCount],
     'records'       => ['label' => 'Patient Records',                  'icon' => 'folder_shared',    'url' => $baseUrl . 'receptionist/records/records.php',           'badge' => 0],
     'notifications' => ['label' => 'Notifications',                    'icon' => 'notifications',    'url' => $baseUrl . 'receptionist/notifications/notifications.php', 'badge' => $sidebarUnreadNotifs + $sidebarPendingCount],
-    'profile'       => ['label' => 'My Profile',                       'icon' => 'badge',            'url' => $baseUrl . 'receptionist/profile/profile.php',           'badge' => 0],
 ];
 ?>
 <aside class="sidebar" id="appSidebar">
