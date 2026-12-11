@@ -63,15 +63,15 @@ $initials = strtoupper(substr($cashierName, 0, 2));
                     <span>Billing &amp; Collections Desk</span>
                 </div>
 
-                <div class="admin-profile-pill">
-                    <div class="profile-avatar" style="background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);" title="<?= htmlspecialchars($cashierName) ?>">
+                <a href="<?= $baseUrl ?>cashier/profile/profile.php" class="admin-profile-pill" style="text-decoration:none;" title="View My Profile">
+                    <div class="profile-avatar" style="background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);">
                         <span><?= htmlspecialchars($initials) ?></span>
                     </div>
                     <div class="profile-info">
                         <span class="profile-name"><?= htmlspecialchars($cashierName) ?></span>
                         <span class="profile-role" style="color: #7c3aed; font-weight:700;"><?= htmlspecialchars(strtoupper($cashierRole)) ?></span>
                     </div>
-                </div>
+                </a>
             </div>
         </header>
 

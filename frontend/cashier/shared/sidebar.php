@@ -13,7 +13,6 @@ $cashierNavItems = [
     'payment_history'   => ['label' => 'Payment History',    'icon' => 'receipt_long',           'url' => $baseUrl . 'cashier/payments/history.php'],
     'receipts'          => ['label' => 'Receipts',           'icon' => 'receipt',                'url' => $baseUrl . 'cashier/receipts/receipts.php'],
     'reports'           => ['label' => 'Collection Reports', 'icon' => 'query_stats',            'url' => $baseUrl . 'cashier/reports/reports.php'],
-    'profile'           => ['label' => 'My Profile',         'icon' => 'badge',                  'url' => $baseUrl . 'cashier/profile/profile.php'],
 ];
 ?>
 <aside class="sidebar" id="appSidebar">
@@ -36,8 +35,6 @@ $cashierNavItems = [
                 <span class="nav-section-title" style="margin-top: 10px;">Payment Operations</span>
             <?php elseif ($key === 'reports'): ?>
                 <span class="nav-section-title" style="margin-top: 10px;">Audit &amp; Finance</span>
-            <?php elseif ($key === 'profile'): ?>
-                <span class="nav-section-title" style="margin-top: 10px;">Account</span>
             <?php endif; ?>
             <a href="<?= $item['url'] ?>" class="nav-link <?= ($activeNav === $key) ? 'active' : '' ?>">
                 <span class="material-symbols-outlined"><?= $item['icon'] ?></span>
