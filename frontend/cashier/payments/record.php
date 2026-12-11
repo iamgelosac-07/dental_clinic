@@ -26,9 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rawRef         = trim($_POST['payment_reference'] ?? '');
         if ($paymentMethod === 'GCash') {
             $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 11);
-        } elseif ($paymentMethod === 'Bank Transfer') {
-            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 16);
         } else {
+            $paymentMethod = 'Cash';
             $paymentRef = mb_substr($rawRef, 0, 16);
         }
         $notes          = trim($_POST['notes'] ?? '');
@@ -136,9 +135,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rawRef          = trim($_POST['payment_reference'] ?? '');
         if ($paymentMethod === 'GCash') {
             $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 11);
-        } elseif ($paymentMethod === 'Bank Transfer') {
-            $paymentRef = substr(preg_replace('/\D+/', '', $rawRef), 0, 16);
         } else {
+            $paymentMethod = 'Cash';
             $paymentRef = mb_substr($rawRef, 0, 16);
         }
         $notes           = trim($_POST['notes'] ?? '');
@@ -506,7 +504,6 @@ require_once __DIR__ . '/../shared/header.php';
                     <select name="payment_method" id="mainPaymentMethod" class="form-control" required style="font-size:13px;" onchange="updatePaymentReferenceRules(this.value, document.getElementById('mainPaymentRef'))">
                         <option value="Cash" selected>Cash (Over-the-counter)</option>
                         <option value="GCash">GCash (QR / Mobile Wallet)</option>
-                        <option value="Bank Transfer">Bank Transfer (InstaPay / PESONet)</option>
                     </select>
                 </div>
 
@@ -613,7 +610,6 @@ require_once __DIR__ . '/../shared/header.php';
                         <select name="payment_method" id="modalPaymentMethod" class="form-control" style="font-size:13px;" onchange="updatePaymentReferenceRules(this.value, document.getElementById('modalPaymentRef'), document.getElementById('modalRefHint'))">
                             <option value="Cash">Cash</option>
                             <option value="GCash">GCash</option>
-                            <option value="Bank Transfer">Bank Transfer</option>
                         </select>
                     </div>
                 </div>
@@ -691,13 +687,6 @@ function updatePaymentReferenceRules(method, inputEl, hintEl) {
         inputEl.placeholder = 'GCash Ref # (11 digits only)';
         inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
         if (hintEl) hintEl.textContent = '(GCash: 11 digits only)';
-    } else if (method === 'Bank Transfer') {
-        inputEl.maxLength = 16;
-        inputEl.inputMode = 'numeric';
-        inputEl.setAttribute('pattern', '[0-9]{1,16}');
-        inputEl.placeholder = 'Bank Trace # (16 digits max, numbers only)';
-        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 16);
-        if (hintEl) hintEl.textContent = '(Bank Transfer: 16 digits max, numbers only)';
     } else {
         inputEl.maxLength = 16;
         inputEl.inputMode = 'text';
@@ -711,8 +700,6 @@ function enforcePaymentReferenceInput(inputEl, method) {
     if (!inputEl) return;
     if (method === 'GCash') {
         inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
-    } else if (method === 'Bank Transfer') {
-        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, 16);
     }
 }
 

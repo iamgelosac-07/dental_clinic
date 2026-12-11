@@ -236,7 +236,6 @@ require_once __DIR__ . '/../shared/header.php';
                 <option value="">All Methods</option>
                 <option value="Cash" <?= ($methodFilter === 'Cash') ? 'selected' : '' ?>>Cash</option>
                 <option value="GCash" <?= ($methodFilter === 'GCash') ? 'selected' : '' ?>>GCash</option>
-                <option value="Bank Transfer" <?= ($methodFilter === 'Bank Transfer') ? 'selected' : '' ?>>Bank Transfer</option>
             </select>
         </div>
 

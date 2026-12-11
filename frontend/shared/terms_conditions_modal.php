@@ -88,7 +88,7 @@ $tcAutoShow    = !empty($autoShowPatientTerms);
                 </h4>
                 <ul style="margin:0; padding-left:20px; color:#0f172a;">
                     <li>All dental consultations and treatments rendered are recorded under an official clinic invoice (<code>BILL-YYYY-XXXX</code>) accessible in the <strong>My Invoices</strong> section of your Patient Portal.</li>
-                    <li><strong>Accepted Payment Methods:</strong> Payments at the Cashier desk are accepted via <strong>Cash (Over-the-counter)</strong>, <strong>GCash (QR / Mobile Wallet)</strong>, and <strong>Bank Transfer (InstaPay / PESONet)</strong>. Credit Card and Debit Card terminals are not used.</li>
+                    <li><strong>Accepted Payment Methods:</strong> Payments at the Cashier desk are accepted via <strong>Cash (Over-the-counter)</strong> and <strong>GCash (QR / Mobile Wallet)</strong>. Credit Card and Debit Card terminals are not used.</li>
                     <li><strong>Unpaid Balance &amp; Late Payment Policy (7–14 Days):</strong> Invoices with unpaid balances that remain unsettled within <strong>7 to 14 days</strong> from the billing date will automatically increase by <strong>₱100.00 per day</strong> (Days 7–14).</li>
                     <li>An <strong>Official Receipt (<code>OR-YYYY-XXXX</code>)</strong> is issued for every verified full or partial payment recorded by the Cashier.</li>
                 </ul>
