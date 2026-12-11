@@ -141,51 +141,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $endTime   = trim($_POST['end_time'] ?? '');
         $reason    = trim($_POST['reschedule_reason'] ?? 'Rescheduled at Front Desk');
 
+        auto_cancel_expired_appointments($db);
+
         $fetchStmt = $db->prepare("SELECT * FROM appointments WHERE id = ?");
         $fetchStmt->execute([$apptId]);
         $appt = $fetchStmt->fetch(PDO::FETCH_ASSOC);
 
         if ($appt && !empty($newDate) && !empty($startTime)) {
+            $startTime = date('H:i:s', strtotime($startTime));
             if (empty($endTime) || strtotime($endTime) <= strtotime($startTime)) {
-                $endTime = date('H:i:s', strtotime($startTime . ' +45 minutes'));
+                $endTime = date('H:i:s', strtotime($startTime . ' +60 minutes'));
+            } else {
+                $endTime = date('H:i:s', strtotime($endTime));
             }
             $targetDentist = $dentistId > 0 ? $dentistId : (int)$appt['dentist_id'];
 
-            $db->beginTransaction();
-            $upd = $db->prepare("
-                UPDATE appointments
-                SET dentist_id = ?, appointment_date = ?, start_time = ?, end_time = ?, status = 'Rescheduled', updated_at = NOW()
-                WHERE id = ?
-            ");
-            $upd->execute([$targetDentist, $newDate, $startTime, $endTime, $apptId]);
+            if (date('l', strtotime($newDate)) === 'Monday') {
+                set_flash('error', 'The clinic is closed on Mondays. Please select a date from Tuesday to Sunday.');
+            } elseif (strtotime($newDate . ' ' . $startTime) <= time()) {
+                set_flash('error', 'Cannot reschedule to a date or time that has already passed (Asia/Manila time).');
+            } elseif ($startTime < '09:00:00' || $endTime > '17:00:00') {
+                set_flash('error', 'Rescheduled time must be within clinic operating hours (9:00 AM - 5:00 PM).');
+            } else {
+                $db->beginTransaction();
+                $conflictStmt = $db->prepare("
+                    SELECT appointment_code FROM appointments
+                    WHERE dentist_id = ?
+                      AND appointment_date = ?
+                      AND id != ?
+                      AND status NOT IN ('Cancelled', 'Rejected')
+                      AND start_time < ?
+                      AND IF(end_time IS NULL OR end_time <= start_time, ADDTIME(start_time, '01:00:00'), end_time) > ?
+                    LIMIT 1
+                    FOR UPDATE
+                ");
+                $conflictStmt->execute([$targetDentist, $newDate, $apptId, $endTime, $startTime]);
+                $conflict = $conflictStmt->fetch(PDO::FETCH_ASSOC);
 
-            $hist = $db->prepare("INSERT INTO appointment_history (appointment_id, previous_status, new_status, changed_by, change_reason) VALUES (?, ?, 'Rescheduled', ?, ?)");
-            $hist->execute([$apptId, $appt['status'], (int)$_SESSION['user_id'], $reason]);
+                if ($conflict) {
+                    $db->rollBack();
+                    set_flash('error', "Schedule conflict: Selected dentist already has appointment {$conflict['appointment_code']} during that time slot.");
+                } else {
+                    $upd = $db->prepare("
+                        UPDATE appointments
+                        SET dentist_id = ?, appointment_date = ?, start_time = ?, end_time = ?, status = 'Rescheduled', updated_at = NOW()
+                        WHERE id = ?
+                    ");
+                    $upd->execute([$targetDentist, $newDate, $startTime, $endTime, $apptId]);
 
-            $db->prepare("INSERT INTO notifications (user_id, patient_id, appointment_id, notification_type, title, message) VALUES (?, ?, ?, 'Reschedule', ?, ?)")
-               ->execute([
-                   $targetDentist,
-                   (int)$appt['patient_id'],
-                   $apptId,
-                   "Appointment Rescheduled ({$appt['appointment_code']})",
-                   "Moved to " . date('M d, Y', strtotime($newDate)) . " at " . date('g:i A', strtotime($startTime)) . ". Reason: {$reason}"
-               ]);
+                    $hist = $db->prepare("INSERT INTO appointment_history (appointment_id, previous_status, new_status, changed_by, change_reason) VALUES (?, ?, 'Rescheduled', ?, ?)");
+                    $hist->execute([$apptId, $appt['status'], (int)$_SESSION['user_id'], $reason]);
 
-            $db->commit();
+                    $db->commit();
 
-            if (function_exists('send_patient_notification')) {
-                send_patient_notification(
-                    (int)$appt['patient_id'],
-                    $apptId,
-                    'Reschedule',
-                    "Appointment Rescheduled ({$appt['appointment_code']})",
-                    "Your appointment has been moved to " . date('M d, Y', strtotime($newDate)) . " at " . date('g:i A', strtotime($startTime)) . "."
-                );
+                    if (function_exists('send_patient_notification')) {
+                        send_patient_notification(
+                            (int)$appt['patient_id'],
+                            $apptId,
+                            'Reschedule',
+                            "Appointment Rescheduled ({$appt['appointment_code']})",
+                            "Your appointment has been moved to " . date('M d, Y', strtotime($newDate)) . " at " . date('g:i A', strtotime($startTime)) . "."
+                        );
+                    }
+                    if (function_exists('schedule_reminders_for_appointment')) {
+                        schedule_reminders_for_appointment($apptId);
+                    }
+
+                    log_activity('RESCHEDULE_APPOINTMENT', 'appointments', $apptId, "Rescheduled {$appt['appointment_code']} to {$newDate} {$startTime}");
+                    set_flash('success', "Appointment {$appt['appointment_code']} rescheduled to " . date('M d, Y', strtotime($newDate)) . " at " . date('g:i A', strtotime($startTime)) . ".");
+                }
             }
-
-            log_activity('RESCHEDULE_APPOINTMENT', 'appointments', $apptId, "Rescheduled {$appt['appointment_code']} to {$newDate} {$startTime}");
-            set_flash('success', "Appointment {$appt['appointment_code']} rescheduled successfully.");
         }
+        session_write_close();
         header("Location: appointments.php");
         exit;
     }
@@ -852,15 +879,15 @@ require_once __DIR__ . '/../shared/header.php';
                 <div class="form-row">
                     <div class="form-group" style="flex:1;">
                         <label class="form-label">New Date *</label>
-                        <input type="date" id="resched_date" name="appointment_date" class="form-control" required>
+                        <input type="date" id="resched_date" name="appointment_date" class="form-control" min="<?= date('Y-m-d') ?>" required>
                     </div>
                     <div class="form-group" style="flex:1;">
                         <label class="form-label">Start Time *</label>
-                        <input type="time" id="resched_start" name="start_time" class="form-control" required>
+                        <input type="time" id="resched_start" name="start_time" class="form-control" min="09:00" max="16:00" required onchange="syncReschedEndTime()">
                     </div>
                     <div class="form-group" style="flex:1;">
                         <label class="form-label">End Time *</label>
-                        <input type="time" id="resched_end" name="end_time" class="form-control" required>
+                        <input type="time" id="resched_end" name="end_time" class="form-control" min="10:00" max="17:00" required>
                     </div>
                 </div>
                 <div class="form-group">
@@ -887,6 +914,18 @@ function openCancelModal(id, code) {
     document.getElementById('rec_cancel_appt_id').value = id;
     document.getElementById('rec_cancel_code').textContent = code;
     openModal('recCancelModal');
+}
+function syncReschedEndTime() {
+    var startEl = document.getElementById('resched_start');
+    var endEl = document.getElementById('resched_end');
+    if (!startEl || !endEl || !startEl.value) return;
+    var parts = startEl.value.split(':');
+    if (parts.length < 2) return;
+    var h = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return;
+    var endH = Math.min(23, h + 1);
+    endEl.value = String(endH).padStart(2, '0') + ':' + String(m).padStart(2, '0');
 }
 function openRescheduleModal(id, code, dentistId, dateStr, startStr, endStr) {
     document.getElementById('resched_appt_id').value = id;
