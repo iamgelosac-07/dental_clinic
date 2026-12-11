@@ -385,6 +385,30 @@ function sync_appointment_bill($appointmentId, $userId = null) {
 /**
  * Synchronize all clinic data records across Admin, Dentist, Cashier, and Patient tables
  */
+function auto_cancel_expired_appointments($db = null) {
+    try {
+        if ($db === null) {
+            $db = getDB();
+        }
+        $todayPh = date('Y-m-d');
+        $nowTimePh = date('H:i:s');
+        $cancelExpiredStmt = $db->prepare("
+            UPDATE appointments
+            SET status = 'Cancelled',
+                cancellation_reason = COALESCE(NULLIF(cancellation_reason, ''), 'Automatically cancelled: scheduled time slot has passed.')
+            WHERE status IN ('Pending', 'Approved', 'Confirmed', 'Rescheduled')
+              AND (
+                  appointment_date < ?
+                  OR (
+                      appointment_date = ?
+                      AND (CASE WHEN end_time IS NOT NULL AND end_time > start_time THEN end_time ELSE ADDTIME(start_time, '01:00:00') END) <= ?
+                  )
+              )
+        ");
+        $cancelExpiredStmt->execute([$todayPh, $todayPh, $nowTimePh]);
+    } catch (Exception $ignore) {}
+}
+
 function sync_all_clinic_records() {
     static $alreadySynced = false;
     if ($alreadySynced) {
@@ -408,24 +432,7 @@ function sync_all_clinic_records() {
         } catch (Exception $ignore) {}
 
         // Auto-cancel expired bookings in real time once their scheduled time slot has passed (Asia/Manila)
-        try {
-            $todayPh = date('Y-m-d');
-            $nowTimePh = date('H:i:s');
-            $cancelExpiredStmt = $db->prepare("
-                UPDATE appointments
-                SET status = 'Cancelled',
-                    cancellation_reason = COALESCE(NULLIF(cancellation_reason, ''), 'Automatically cancelled: scheduled time slot has passed.')
-                WHERE status IN ('Pending', 'Approved', 'Confirmed', 'Rescheduled')
-                  AND (
-                      appointment_date < ?
-                      OR (
-                          appointment_date = ?
-                          AND (CASE WHEN end_time IS NOT NULL AND end_time > start_time THEN end_time ELSE ADDTIME(start_time, '01:00:00') END) <= ?
-                      )
-                  )
-            ");
-            $cancelExpiredStmt->execute([$todayPh, $todayPh, $nowTimePh]);
-        } catch (Exception $ignore) {}
+        auto_cancel_expired_appointments($db);
 
         // Ensure primary Admin name is Dra. Julie B. Surara and Dentists are Dra. Julie B. Surara & Dra. Jhela Elorde
         try {
